@@ -1,0 +1,71 @@
+{
+  "n_cell_lines_common": 890,
+  "n_states": 5,
+  "n_regulators_matched": 50,
+  "sox10_proxy_ran": false,
+  "top_markers": [
+    "ENSG00000171747.4",
+    "ENSG00000101076.12",
+    "ENSG00000198758.6",
+    "ENSG00000180745.4",
+    "ENSG00000127831.6",
+    "ENSG00000165556.9",
+    "ENSG00000178623.7",
+    "ENSG00000079112.5",
+    "ENSG00000233041.4",
+    "ENSG00000127324.4"
+  ],
+  "top_regulators": [
+    {
+      "regulator": "E-Cadherin",
+      "state_spread": 3.779351626326326,
+      "min_one_vs_rest_p": 1.7520056684433123e-77
+    },
+    {
+      "regulator": "YAP_pS127_Caution",
+      "state_spread": 3.144089111328976,
+      "min_one_vs_rest_p": 3.510513019673476e-69
+    },
+    {
+      "regulator": "YAP_Caution",
+      "state_spread": 1.2401640037037036,
+      "min_one_vs_rest_p": 1.9279289586308522e-64
+    },
+    {
+      "regulator": "EGFR",
+      "state_spread": 1.933153953258071,
+      "min_one_vs_rest_p": 4.4515152436360497e-63
+    },
+    {
+      "regulator": "PAI-1",
+      "state_spread": 2.983293819607843,
+      "min_one_vs_rest_p": 1.5081405708617308e-53
+    },
+    {
+      "regulator": "VEGFR2",
+      "state_spread": 2.0846403378886906,
+      "min_one_vs_rest_p": 2.608991325184203e-53
+    },
+    {
+      "regulator": "Bcl-2",
+      "state_spread": 1.8442652553435788,
+      "min_one_vs_rest_p": 2.5705431992037172e-46
+    },
+    {
+      "regulator": "Fibronectin",
+      "state_spread": 2.178484602396514,
+      "min_one_vs_rest_p": 4.295297852364737e-46
+    },
+    {
+      "regulator": "HER2",
+      "state_spread": 1.6735709980194098,
+      "min_one_vs_rest_p": 2.0748409197168733e-45
+    },
+    {
+      "regulator": "Bim(CST2933)",
+      "state_spread": 1.4753750276688453,
+      "min_one_vs_rest_p": 9.386853133285349e-45
+    }
+  ],
+  "note": "CCLE is a cross-section (one measurement per cell line), not a matched baseline/treated drug pair, so no true longitudinal transition is available. SOX10 has no CCLE RPPA assay, so the proxy was NOT run; state distinctions are characterised via expression + RPPA regulators only."
+}

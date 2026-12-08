@@ -1,0 +1,10 @@
+{
+  "families": [
+    "kinase",
+    "gpcr",
+    "transcription_factor",
+    "antibody",
+    "oxidoreductase"
+  ],
+  "model": "ESM-2 650M"
+}

@@ -1,0 +1,48 @@
+{
+  "kinase": {
+    "n_seqs": 25,
+    "n_clusters": 21,
+    "n_singleton_clusters": 17,
+    "mean_intra_dist": 0.6725478172302246,
+    "mean_inter_dist": 2.177485704421997,
+    "mean_seq_len": 557.84
+  },
+  "gpcr": {
+    "n_seqs": 25,
+    "n_clusters": 25,
+    "n_singleton_clusters": 25,
+    "mean_intra_dist": null,
+    "mean_inter_dist": 3.040665626525879,
+    "mean_seq_len": 456.0
+  },
+  "transcription_factor": {
+    "n_seqs": 25,
+    "n_clusters": 25,
+    "n_singleton_clusters": 25,
+    "mean_intra_dist": null,
+    "mean_inter_dist": 3.3316402435302734,
+    "mean_seq_len": 484.08
+  },
+  "antibody": {
+    "n_seqs": 25,
+    "n_clusters": 14,
+    "n_singleton_clusters": 8,
+    "mean_intra_dist": 0.6393418908119202,
+    "mean_inter_dist": 2.6948423385620117,
+    "mean_seq_len": 204.84
+  },
+  "oxidoreductase": {
+    "n_seqs": 25,
+    "n_clusters": 25,
+    "n_singleton_clusters": 25,
+    "mean_intra_dist": null,
+    "mean_inter_dist": 3.0740528106689453,
+    "mean_seq_len": 361.48
+  },
+  "__global_geometry__": {
+    "n_families_embedded": 5,
+    "mean_intra_family_dist": 2.838812511305014,
+    "mean_inter_family_dist": 3.978383849143982,
+    "inter_over_intra_ratio": 1.4014253612384926
+  }
+}

@@ -1,0 +1,51 @@
+Loaded 25 sequences for kinase
+Loaded 25 sequences for gpcr
+Loaded 25 sequences for transcription_factor
+Loaded 25 sequences for antibody
+Loaded 25 sequences for oxidoreductase
+
+Loading ESM-2 650M...
+ESM-2 loaded in 20.3s
+
+Processing kinase (25 seqs)...
+    10/25 sequences embedded
+    20/25 sequences embedded
+  21 clusters (17 singletons)
+  Intra-cluster: 0.673
+  Inter-cluster: 2.177
+  Ratio (inter/intra): 3.24  [GOOD SEPARATION]
+
+Processing gpcr (25 seqs)...
+    10/25 sequences embedded
+    20/25 sequences embedded
+  25 clusters (25 singletons)
+  No intra-cluster distances (all clusters are singletons)
+
+Processing transcription_factor (25 seqs)...
+    10/25 sequences embedded
+    20/25 sequences embedded
+  25 clusters (25 singletons)
+  No intra-cluster distances (all clusters are singletons)
+
+Processing antibody (25 seqs)...
+    10/25 sequences embedded
+    20/25 sequences embedded
+  14 clusters (8 singletons)
+  Intra-cluster: 0.639
+  Inter-cluster: 2.695
+  Ratio (inter/intra): 4.22  [GOOD SEPARATION]
+
+Processing oxidoreductase (25 seqs)...
+    10/25 sequences embedded
+    20/25 sequences embedded
+  25 clusters (25 singletons)
+  No intra-cluster distances (all clusters are singletons)
+
+--- Global cross-family ESM-2 geometry ---
+  families embedded: 5
+  within-family mean dist:  2.839
+  between-family mean dist: 3.978
+  inter/within ratio:       1.401
+  -> families are DISTINCT in ESM-2 space
+
+Done. Results in C:\Users\Ishaan Garg\research_portfolio\project_13\results\pilot_esm2/
