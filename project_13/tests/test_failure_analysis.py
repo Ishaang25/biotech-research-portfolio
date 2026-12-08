@@ -3,8 +3,9 @@ Project 13 — OOD splits, failure taxonomy, failure-predictability tests.
 
 All synthetic / dependency-free (no ESM-2 weights, no MMseqs2 binary).
 """
+import os
 import sys
-sys.path.insert(0, "src")
+sys.path.insert(0, os.path.join(os.path.dirname(os.path.dirname(__file__)), "src"))
 
 import numpy as np
 import pandas as pd

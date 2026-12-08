@@ -1,0 +1,52 @@
+# ---------------------------------------------------------------------------
+# Research portfolio .gitignore
+# Principle: code, scripts, tests, reports, figures, and small computed
+# artifacts are committed. Large raw datasets are NEVER committed; they are
+# downloaded to project_XX/data/ on demand and ignored here.
+# ---------------------------------------------------------------------------
+
+# --- Large raw datasets (keep OUT of git) ---
+# P10 CCLE real data: ccle_expr_tpm.txt.gz (~66 MB), ccle_rppa.csv (~2 MB).
+# Re-download on demand via the P10 data-loader (Broad CCLE, no auth).
+project_10/data/ccle_expr_tpm.txt.gz
+project_10/data/ccle_rppa.csv
+# (Small reproducible inputs such as project_13/data/*.fasta ARE committed;
+#  only bulk raw downloads are excluded.)
+
+# --- Python / tooling ---
+__pycache__/
+*.py[cod]
+*$py.class
+.pytest_cache/
+*.egg-info/
+.eggs/
+build/
+dist/
+.mypy_cache/
+.ruff_cache/
+
+# --- Environments / virtualenvs ---
+venv/
+.venv/
+env/
+
+# --- Editors / OS ---
+.vscode/
+.idea/
+.DS_Store
+Thumbs.db
+
+# --- Jupyter (keep notebooks, not their scratch state) ---
+.ipynb_checkpoints/
+
+# --- Model weight caches (reproducible, but not part of the repo) ---
+*.pt
+*.pth
+fair-esm-cache/
+./esm_cache/
+
+# --- Secrets / credentials (never commit) ---
+.env
+*.key
+*.pem
+credentials.json

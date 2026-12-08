@@ -52,8 +52,8 @@ def classify_by_isoform(read, long_read):
 
 
 def main():
-    cellA_isos = ["spliced"] * 0.8 + ["retained"] * 0.2   # mostly isoform A
-    cellB_isos = ["retained"] * 0.8 + ["spliced"] * 0.2    # mostly isoform B
+    cellA_isos = ["spliced"] * 8 + ["retained"] * 2      # 80% isoform A
+    cellB_isos = ["retained"] * 8 + ["spliced"] * 2       # 80% isoform B
 
     def sample_cell(isos, n=250, long_read=False):
         acc = []

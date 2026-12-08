@@ -9,8 +9,9 @@ Two scenarios:
 
 No IEDB data needed: a synthetic IEDB-like table exercises the harness.
 """
+import os
 import sys
-sys.path.insert(0, "src")
+sys.path.insert(0, os.path.join(os.path.dirname(os.path.dirname(__file__)), "src"))
 
 import numpy as np
 import pandas as pd
@@ -55,8 +56,8 @@ def make_table(n_per_family=120, seed=0, all_families_binds=True):
     return pd.DataFrame(rows)
 
 
-def main():
-    # --- Scenario 1: realistic ---
+def _scenario1_realistic():
+    """All three HLA classes have binders -> per-family + pooled metrics."""
     df = make_table(all_families_binds=True)
     cfg = LOAFOConfig(min_family_size=5)
     cur = curate_benchmark(df, cfg)
@@ -68,16 +69,35 @@ def main():
     assert agg["auroc"] > 0.5, f"pooled AUROC should beat chance: {agg['auroc']}"
     bias = population_bias_analysis(res, {"A": 0.30, "B": 0.40, "C": 0.30})
     assert "correlation_pop_vs_auroc" in bias.columns or bias["population_freq"].notna().any()
-    print("Scenario 1 (realistic) PASS:")
-    print(res[["family", "n_train", "n_test", "auroc", "auprc", "f1"]].round(3).to_string(index=False))
-    print(f"  pooled AUROC = {agg['auroc']:.3f}\n")
+    return res, agg
 
-    # --- Scenario 2: single-class fold is skipped, not fatal ---
+
+def _scenario2_degenerate():
+    """One class has no binders -> that fold is skipped (NaN), not fatal."""
     df2 = make_table(all_families_binds=False, seed=1)
+    cfg = LOAFOConfig(min_family_size=5)
     cur2 = curate_benchmark(df2, cfg)
     res2, agg2 = run_loafo_benchmark(cur2, LinPredictor(), cfg, level="class")
     skipped = res2[res2["auroc"].isna()]
     assert len(skipped) >= 1, "the no-binder class fold should be skipped (NaN)"
+    return skipped
+
+
+def test_loafo_realistic():
+    _scenario1_realistic()
+
+
+def test_loafo_degenerate_fold_skipped():
+    _scenario2_degenerate()
+
+
+def main():
+    res, agg = _scenario1_realistic()
+    print("Scenario 1 (realistic) PASS:")
+    print(res[["family", "n_train", "n_test", "auroc", "auprc", "f1"]].round(3).to_string(index=False))
+    print(f"  pooled AUROC = {agg['auroc']:.3f}\n")
+
+    skipped = _scenario2_degenerate()
     print(f"Scenario 2 (degenerate) PASS: {len(skipped)} fold(s) skipped as expected, "
           f"benchmark did not crash.")
 

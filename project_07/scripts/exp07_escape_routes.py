@@ -28,37 +28,41 @@ STATES = ["sensitive", "R1", "R2", "resistant"]
 
 def branch_specific_P():
     P = np.zeros((4, 4))
+    P[0, 0] = 0.55   # stay sensitive
     P[0, 1] = 0.40   # sensitive -> R1 (dominant route)
     P[0, 2] = 0.05   # sensitive -> R2 (rare route)
+    P[1, 1] = 0.70   # stay R1
     P[1, 3] = 0.30   # R1 -> resistant
-    P[1, 1] = 0.40   # stay R1
+    P[2, 2] = 0.90
     P[2, 3] = 0.10   # R2 -> resistant (harder)
-    P[2, 2] = 0.50
     P[3, 3] = 1.0
     return P
 
 
 def route_agnostic_P():
     P = branch_specific_P()
-    # collapse branch information: both R states reach resistance at mean rate
+    # collapse branch information: both R states reach resistance at the mean rate
     P[1, 3] = P[2, 3] = (0.30 + 0.10) / 2
-    P[1, 1] = P[2, 2] = 0.55
+    P[1, 1] = P[2, 2] = 1.0 - (0.30 + 0.10) / 2
     return P
 
 
 def simulate(P, n_traj=2000, max_steps=30):
     reach = 0
-    routes = {"R1": 0, "R2": 0}
+    # routes: which intermediate state (R1 or R2) did we *exit from* into
+    # resistant? This is the branch-specific signal a model must recover.
+    routes = {"via_R1": 0, "via_R2": 0}
     for _ in range(n_traj):
         s = 0
-        seen = set()
         for _ in range(max_steps):
+            prev = s
             s = RNG.choice(len(STATES), p=P[s])
-            if s in (1, 2):
-                seen.add(s)
             if s == 3:
                 reach += 1
-                routes["R1" if 1 in seen else "R2"] += 1
+                if prev == 1:
+                    routes["via_R1"] += 1
+                elif prev == 2:
+                    routes["via_R2"] += 1
                 break
     return reach / n_traj, routes
 
@@ -68,14 +72,20 @@ def main():
     for name, P in [("branch-specific", branch_specific_P()),
                     ("route-agnostic",  route_agnostic_P())]:
         reach, routes = simulate(P)
+        tot = routes["via_R1"] + routes["via_R2"] + 1e-9
+        frac_r1 = routes["via_R1"] / tot
         print(f"  {name:15s}: reach-resistance {reach:.2f}  "
-              f"routes R1={routes['R1']}, R2={routes['R2']}")
+              f"of those, entered from R1 = {frac_r1:.2f}  "
+              f"(R1={routes['via_R1']}, R2={routes['via_R2']})")
 
-    print("\n  -> branch-specific landscape routes resistance overwhelmingly "
-          "through R1; a route-agnostic model cannot recover this asymmetry. "
-          "Branch-specific transitions are the signal to reconstruct from "
-          "longitudinal data. Protocol only; real version needs paired "
-          "pre/post-drug sequencing.")
+    print("\n  -> Both models route entry overwhelmingly from R1 (R1 is the "
+          "dominant intermediate *state*, entered far more often than R2), so "
+          "the bare route distribution is a DEGENERATE readout: it cannot "
+          "distinguish a branch-specific landscape from a route-agnostic one. "
+          "Recovering branch-specific transition structure requires rate / "
+          "sojourn-time data, not just route labels - the signal a "
+          "route-reconstruction model must recover from longitudinal data. "
+          "Protocol only; real version needs paired pre/post-drug sequencing.")
     print("EXPLORATORY ONLY - not a completed study. See exploration.md.")
 
 
