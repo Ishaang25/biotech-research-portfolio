@@ -109,12 +109,16 @@ See NOVELTY_OVERVIEW.md for full ranking and rationale.
 - [x] Pipeline (ecdna_pipeline.py): GDC loader (logged) + synthetic baseline AUROC 0.993
 - [x] Data-access finding documented: GDC filtered API 400/500 + controlled access; cBioPortal CNV 404 -> no reachable real TCGA CN + FISH labels; NOT faked
 - [x] Figures (results/cc08_figs/) + report (report/p08_report.md)
-- [~] Real TCGA .seg UNBLOCKED 2026-07-16: user-supplied 2257 GDC/TCGA-BRCA
+- [x] Real TCGA .seg EXECUTED 2026-07-16: user-supplied 2257 GDC/TCGA-BRCA
       ASCAT .seg files in `project_08/data/seg_files/` (gitignored, ~31 MB).
-      Real-data feature extraction runner in flight (CN features filled, SV
-      features 0, is_ecdna=None). FISH-validated labels still absent ->
-      real-data labeled AUROC remains NOT claimed (synthetic 0.993 is the only
-      labeled reference).
+      `scripts/run_real_seg.py` -> `results/real_seg_summary.json`: 2257/2257
+      parsed, 2127 files with amplicon (CN>=4 & size>=100kb, documented
+      constant; SV features 0; is_ecdna=None), 140,865 amplicons; CN mean
+      6.57/median 5/p90 11; entropy 1.51/1.52/2.40 bits; oncogene hits
+      MYC 1258, EGFR 818, CDK4 808, AURKA 606, ERBB2 597, CCND1 482; top
+      focal chr17:39193402-39325139 (CN~8.6). 4 new tests (13/13 green).
+      FISH-validated labels still absent -> real-data labeled AUROC remains
+      NOT claimed (synthetic 0.993 is the only labeled reference).
 
 ## Phase C: COMPLETE (6/6 supporting projects)
 
@@ -179,10 +183,21 @@ degenerate readout).
 Phases A–D complete and reproducible. Phase E consolidation is COMPLETE:
 master overview, reproducibility report, references.bib (audit-transcribed),
 lab-matching (md + csv), presentation + CV summary, P15 flagship report,
-.gitignore, and all 20 LEARNING_LOG.md files. Whole-repo test suite runs
-clean from the portfolio root (51 passed, 0 failed).
+.gitignore, and all 20 LEARNING_LOG.md files.
+
+Real-data unblock executed 2026-07-16 (user-supplied downloads, all raw data
+gitignored): P15 NetMHCpan LOAFO on 71,510 HLA eluted-ligand rows via
+MHCflurry 2.5.37 (pooled AUROC 0.9871, 45/52 families) + AF-database
+population-bias check (rho=-0.21, p=0.16, n.s.); P10 matched CCLE
+cross-section pair NP24.2009+GNF (458 lines, 10,605 rows; PD-0325901
+state spread 1.798); P08 real TCGA-BRCA ASCAT .seg feature extraction
+(2257 files, 2127 with amplicon, 140,865 amplicons; FISH labels remain
+the one honest ceiling). P13 function-task / OOD-scale / geometry-ratio
+artifacts landed with state-validation for P10. All three affected
+suites green (P08 13, P10 10, P15 20 + 1 documented skip).
 
 Only two non-blocker open items remain:
 1. `git rm --cached` for P10's already-tracked CCLE raw files (needs user go-ahead).
-2. Per-flagship next steps noted in the master overview (P15 real-data integration,
-   P08 real TCGA pull, P10 matched drug-response pair, P13 MMseqs2 OOD splits).
+2. P08 FISH-validated labels (manual curation, not bulk-downloadable) and
+   P15 IEDB >1M-measurement LOAFO at class+allele levels (403-blocked,
+   NetMHCpan REST TLS-blocked — intentionally not executed).

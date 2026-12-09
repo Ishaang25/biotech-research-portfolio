@@ -98,3 +98,33 @@ training-data bias - reported as an association, not a causal claim.
    unreliable (the audit's <5 / <10 example threshold)?
 3. If family AUROC correlates with population frequency, is that evidence
    for data collection, or for algorithmic reweighting?
+
+## 6. Execution log - real-data LOAFO + population bias (2026-07-16)
+
+- NetMHCpan-4.0 training data (`data/NetMHCpan_train/c00X_ba`/`_el`),
+  user-supplied: `PEPTIDE  value  ALLELE` TAB. Two traps: (a) the
+  `_el` value column is the observed eluted ligand - a binary 0/1 that
+  is a usable binder label; the `_ba` value is a continuous 0-0.87
+  unlabelled score and is NOT a binder scale - mixing the two up
+  would silently corrupt every label. (b) allele spellings are
+  `HLA-A02:01` (no asterisk), which breaks the IEDB-style
+  `HLA-[A-Z]\*NN` regex, and the file also carries ~9.19M/12.87M
+  non-HLA rows (Mamu, H-2, BoLA, ...) that a human-only MHCflurry
+  model must exclude.
+- LOAFO was run with MHCflurry 2.5.37's pre-trained pan Class-I model
+  as the out-of-sample cross-predictor - explicitly NOT refit per
+  fold. IC50 -> P(binder) via a logistic at 500 nM, temperature 0.5,
+  grouped by specific allele. Result: 45/52 families (>=100 rows),
+  pooled AUROC 0.9871 over 71,510 HLA eluted-ligand rows. The rare
+  set (<50 examples) was empty by construction - documented, not
+  papered over.
+- Population bias closed on the AF-database HLA-A/B/C frequency CSVs
+  (family freq = mean over 5 populations of summed sub-allele freqs):
+  Spearman family freq vs per-family LOAFO AUROC rho = -0.21,
+  p = 0.16 (n.s., n=45). Honest negative result - the "rarer family
+  generalises worse" hypothesis is not supported by this data at this
+  sample size; EAS (-0.26, p=0.086) and SAS (-0.26, p=0.087) are the
+  most negative per-population signals.
+- NetMHCpan's own REST endpoint remains intentionally not executed
+  (TLS-blocked) - one test skipped by design.
+- Test suite: 20 passed, 1 skipped.

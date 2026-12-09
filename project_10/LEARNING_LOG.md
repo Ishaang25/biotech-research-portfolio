@@ -120,3 +120,29 @@ new regulatory circuit.
 3. If the landscape were built on single-cell data instead of bulk
    cell lines, which steps change (clustering scale, dropout, state
    assignment noise)?
+
+## 5. Execution log - matched CCLE cross-section pair (2026-07-16)
+
+- User-supplied CCLE drug files (`data/`, gitignored): NP24.2009
+  dose-response CSV, GNF 2009 IC50 xls (needs xlrd; ">20" strings are
+  censored - treated as upper bounds, secondary concordance only),
+  plus the DepMap omics batch used for the landscape itself.
+- The pairing is a matched CROSS-SECTION on the same CCLE catalog:
+  the 5-state landscape (TOP_GENES=5000, K=5, seed=42, 890 common
+  lines) joined to NP24 on the cell-line NAME prefix. Two traps:
+  expression column names look like `22RV1_PROSTATE` -> the usable
+  key is the prefix `22RV1`, and NP24 stores `22Rv1` (different
+  case) - so both sides must be normalized before the join. IC50 is
+  capped at 1e-6 uM before log10 to keep censored rows finite.
+- Result: 10,605 rows / 458 lines joined. State sizes
+  {0:3889, 1:791, 2:3835, 3:1518, 4:572}. Most state-discriminating
+  compounds are MEK inhibitors: PD-0325901 median log10 IC50 spread
+  1.798 across states (state 4 more sensitive than state 0, n=458),
+  AZD6244 1.030, Topotecan 0.958, 17-AAG 0.818, Irinotecan 0.776.
+- Regulator cross-tab vs the PD-0325901 state contrast for the top-5
+  landscape regulators: n=5, E-Cadherin rho=-0.71 p=0.18. Flagged
+  explicitly as an underpowered ASSOCIATION on 5 state means - not
+  causal, and not a longitudinal pre/post-transition (CCLE is a
+  cross-section; that limit is stated in the summary JSON's
+  honest_scope field, not claimed away).
+- Test suite: 10/10 green.

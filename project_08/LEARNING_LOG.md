@@ -111,3 +111,27 @@ FISH-validated labels, not against the feature overlap we chose.
 3. What would a negative control look like: a set of amplicons with
    known linear origin, and how would we know the classifier is
    separating biology from artifact?
+
+## 5. Execution log - real TCGA-BRCA ASCAT .seg (2026-07-16)
+
+- User-supplied 2257 GDC ASCAT `.seg` files (`data/seg_files/`, gitignored).
+- ASCAT schema is absolute-integer copy number (`chr7`, 7 TAB columns),
+  NOT log2_ratio - required a dedicated `parse_ascate_seg` rather than
+  reusing the BCF/CNV loader. Two traps caught: (a) the parser's
+  `isinstance(path_or_text, str)` gate silently parses zero rows when
+  handed a `pathlib.Path`; (b) `chr7` vs `7` prefix mismatch means
+  oncogene-overlap counts stay at zero unless both sides are
+  normalized through `_norm`.
+- Amplicon call is a documented constant (CN>=4 & size>=100kb), not a
+  discovered threshold; SV features (BFB, circularity, ATAC, H3K9ac)
+  are set to 0, and `is_ecdna` is None for every real row because
+  FISH labels are unavailable. Consequently the synthetic labeled AUROC
+  0.993 remains the ONLY labeled result - no real-data AUROC is
+  claimed.
+- Output: `results/real_seg_summary.json` (2127/2257 files with
+  amplicon, 140,865 amplicons; CN mean 6.57 / median 5 / p90 11;
+  entropy 1.51/1.52/2.40 bits; MYC 1258, EGFR 818, CDK4 808,
+  AURKA 606, ERBB2 597, CCND1 482; top focal region
+  chr17:39193402-39325139, CN ~8.6). 4 new tests; suite 13/13.
+- Remaining honest ceiling: FISH-validated ecDNA labels would have to
+  be curated manually per sample - not bulk-downloadable.
