@@ -19,13 +19,22 @@ Nothing in this report claims a result that was not executed.
   documented negative result (k-mer OOD proxy degenerate on real families);
   **P10** ran a 5-state cell-line landscape on real Broad CCLE data and
   recovered known EMT/Hippo/apoptosis axes as an internal-consistency
-  check, with the longitudinal-transition portion honestly not run.
-- **P15** is harness-complete and synthetic-validated; its real-data path is
-  blocked by IEDB (HTTP 403, verified), so no real pMHC result is claimed.
-  **P08** has a full pipeline with a real GDC loader that is prepared but
-  blocked (GDC controlled access + API 400/500, cBioPortal 404, FISH labels
-  not bulk-downloadable); it reports a clearly-labeled synthetic baseline
-  (AUROC 0.993, pipeline sanity check only) and does not fake a real result.
+  check, with the longitudinal-transition portion honestly not run and the
+  matched cross-sectional drug-response join (NP24.2009) now executed
+  censor-aware (see `WORK_COMPLETION_AUDIT.md`).
+- **P15** ran on real data (2026-07-16): MHCflurry 2.5.37 cross-family
+  evaluation of the pre-trained model on 71,510 HLA eluted-ligand rows
+  (pooled AUROC 0.9871, 45/52 families) plus a leakage-controlled
+  from-scratch LOAFO (pooled AUROC 0.8819 [0.8791, 0.8847]); the IEDB 403
+  finding is kept as a record, and the negative population-bias result
+  (rho -0.21, p=0.16, n.s.) is retained, not fished.
+- **P08** extracted features from 2,257 real TCGA-BRCA GDC ASCAT `.seg`
+  files (1,214 samples after UUID dedup; 1,188 with candidate amplicon;
+  assembly resolved as GRCh38; CN scale verified on 342,778 rows). No
+  FISH-validated labels are available, so no real-data labeled AUROC is
+  claimed; the synthetic baseline (AUROC 0.993, pipeline sanity check
+  only) remains the only labeled reference, and a precise FISH-label
+  data-access protocol is written in `report/p08_report.md`.
 - Standing integrity posture, applied to every project: no fabricated
   data, citations, or results; data-access verified not assumed; synthetic
   vs real vs exploratory labeled per deliverable; a high test score is not
@@ -40,10 +49,10 @@ progress). "Key deliverables" point at files that exist in the repo.
 
 | Proj | Tier | Topic (one line) | Key deliverables | Status |
 |:---:|:---:|-------------------|------------------|--------|
-| P13 | Flagship (91) | pLM failure analysis on OOD sequences | `report/pilot_report.md`, `results/pilot_esm2/`, `results/figures/fig1-3.png` | Real ESM-2 pilot done (5 families x 25 seqs); OOD + failure modules built and tested; MMseqs2 splits and real-task error analysis open |
-| P15 | Flagship (89) | pMHC generalisation to unseen HLA allele families | `report/p15_report.md`, `src/benchmark.py`, `tests/test_benchmark.py` | Harness complete + synthetic tests PASS; IEDB 403-blocked; NetMHCpan/MHCflurry integration and real-data run pending |
-| P10 | Flagship (85) | Cancer cell-state landscape + distinguishing regulators | `report/p10_report.md`, `data/ccle_expr_tpm.txt.gz` + `data/ccle_rppa.csv`, `results/ccle_landscape/` | Real CCLE landscape + regulator ranking done; transition machinery NOT run on real pair; SOX10 proxy skipped; bootstrap + 5-state validation open |
-| P08 | Flagship (83) | ecDNA oncogene-amplification detection from CN profiles | `report/p08_report.md`, `src/ecdna_pipeline.py`, `results/cc08_figs/` | Pipeline built; synthetic baseline (sanity only) complete; real TCGA pull BLOCKED and documented; FISH labels need manual curation |
+| P13 | Flagship (91) | pLM failure analysis on OOD sequences | `report/pilot_report.md`, `results/pilot_esm2/`, `results/ood_scales.json`, `results/function_task_summary.{json,md}` | Real ESM-2 pilot (125 UniProt seqs); OOD-detection AUC 0.817 + failure-predictability AUROC 0.875; OOD splits via Biopython alignment identity (MMseqs2 binary absent, stated); finalized as a real-data pilot with explicit "why not scaled" limits |
+| P15 | Flagship (89) | pMHC generalisation to unseen HLA allele families | `report/p15_report.md`, `results/loafo_real/` | Real-data (2026-07-16): MHCflurry 2.5.37 cross-family eval on 71,510 eluted-ligand rows (pooled AUROC 0.9871, 45/52 families) + leakage-controlled from-scratch LOAFO (pooled AUROC 0.8819 [0.8791, 0.8847]); population-bias rho -0.21, p=0.16 n.s. (negative result kept) |
+| P10 | Flagship (85) | Cancer cell-state landscape + distinguishing regulators | `report/p10_report.md`, `results/ccle_landscape/`, `results/matched_response/` | Real CCLE landscape + matched cross-sectional NP24.2009 response join (458 lines, 10,605 rows); censor-aware BH-FDR result (46/106 valid contrasts significant; PD-0325901 ceiling-dominated headline superseded); NOT a longitudinal transition (stated); ENSG symbol mapping left open |
+| P08 | Flagship (83) | ecDNA oncogene-amplification detection from CN profiles | `report/p08_report.md`, `results/real_seg_sample_summary.json` | Real-data feature extraction (2026-07-16): 2,257 GDC ASCAT .seg = 1,214 samples, 1,188 with amplicon; assembly resolved as GRCh38 (false-positive flag retracted); CN scale 342,778/342,778; no FISH labels -> no real-data labeled AUROC claimed; data-access protocol written |
 | P04 | Supporting (85) | Confidently-incorrect annotations (CIR + ECE) | `report/p04_report.md`, `src/core.py` | Core + 6 passing tests + report (Phase C complete); synthetic-only |
 | P05 | Supporting (85) | Active-learning experiment selection (EIG/UCB) | `report/p05_report.md`, `src/core.py` | Core + 8 passing tests + report; synthetic-only |
 | P09 | Supporting (82) | Tumour immune-exclusion fraction | `report/p09_report.md`, `src/core.py` | Core + 6 passing tests + report; synthetic planted-relationship recovery |
@@ -112,33 +121,40 @@ non-European populations? The design is leave-**one-allele-family**-out
 (LOAFO), which holds out an entire family so the target allele is truly
 unseen, unlike existing leave-one-allele-out benchmarks.
 
-**What actually executed (synthetic).** The LOAFO protocol and curation in
-`project_15/src/benchmark.py`: per-family AUROC/AUPRC/Spearman/F1 plus
-pooled aggregates, and a population-bias analysis (family AUROC vs
-population frequency, Spearman). Tests in
-`project_15/tests/test_benchmark.py` PASS on a realistic synthetic
-IEDB-like table with a logistic stand-in predictor: 3 class-level LOAFO
-folds, pooled AUROC approx 0.79, per-family AUROC 0.77-0.83; a
-single-class fold is recorded as skipped (NaN, logged) rather than
-fatal. That PASS validates the protocol and its robustness - it is not a
-result on real pMHC data and not a comparison of real predictors.
+**What actually executed.** (Superseded by the 2026-07-16 real-data
+unblock; kept here for the record.) The original harness validated the
+LOAFO protocol and curation on a synthetic IEDB-like table with a
+logistic stand-in: 3 class-level folds, pooled AUROC approx 0.79.
+
+**What actually executed now (real data, 2026-07-16).** MHCflurry 2.5.37
+(pre-trained pan Class-I) wrapped as `.fit/.predict_proba` and run on
+**71,510 real HLA eluted-ligand rows** (NetMHCpan-4.0 binary observed
+label). Two leakage-distinguished results:
+- **Cross-family evaluation of the pre-trained model:** pooled AUROC
+  **0.9871** over 45/52 families (leave-one-allele-family-out folds of a
+  *pre-trained* predictor, so family exposure is not controlled).
+- **Leakage-controlled from-scratch LOAFO** (`scripts/run_loafo_fromscratch.py`,
+  family-disjoint logistic on 422-d peptide features): pooled AUROC
+  **0.8819 [0.8791, 0.8847]**; the 0.987 -> 0.882 gap quantifies the value
+  of family exposure. Per-family AUROC 0.570-0.999; prevalence 0.045-1.0
+  (pooled 0.2995). Population-bias check (family AUROC vs AF-database
+  frequency): Spearman **rho = -0.21, p = 0.16, n.s.** - a negative
+  population-bias result, kept, not fished. See
+  `project_15/report/p15_report.md` ss.5-6 and
+  `WORK_COMPLETION_AUDIT.md` P15.
 
 **Data-access finding (verified).** The IEDB scripted full-database export
 returns **HTTP 403** (bot-blocked); per-allele web-UI downloads work, and
 the NetMHCpan-shipped dataset (MIT-licensed) is the documented fallback
-(`DATASET_REGISTER.md`). `project_15/scripts/download_iedb.py` exists but
-is not runnable in this environment. No real predictor (NetMHCpan,
-MHCflurry, transformer) has been wrapped as `.fit/.predict_proba` yet.
+(`DATASET_REGISTER.md`). The real-data run used the user-supplied
+NetMHCpan-format file at `project_15/data/` (gitignored).
 
-**What remains open.** NetMHCpan/MHCflurry integration; re-running LOAFO
-on real epitope data at class and allele levels; a real population-
-frequency table (1000 Genomes HLA) for the equity analysis; bootstrap CIs
-on per-family AUROC; ablations (with/without peptide dedup, time split);
-figures; rare-allele (<10 examples) sub-benchmark. Anti-leakage controls
-are already in the harness: peptide-allele dedup, time-based split
-(default train cutoff 2020-01-01), family hold-out, per-fold failure
-isolation. Any future family-AUROC-vs-frequency correlation will be
-reported as an association, not a causal claim.
+**What remains open.** ablations (with/without peptide dedup, time split);
+rare-allele (<10 examples) sub-benchmark; figures. Anti-leakage controls
+are in the harness: peptide-allele dedup, time-based split (default train
+cutoff 2020-01-01), family hold-out, per-fold failure isolation. Any
+future family-AUROC-vs-frequency correlation is reported as an
+association, not a causal claim.
 
 ### P10 - Cancer Cell-State Transitions (85/100, rank 3)
 
@@ -166,18 +182,30 @@ EMT/invasion, RTK/Hippo, and apoptosis axes. This is explicitly an
 **internal-consistency check** (the landscape recovers known biology),
 not a claim of a new regulatory circuit, and not a causal claim.
 
-**Documented limitation / honest skip.** CCLE is a cross-section (one
-measurement per cell line), so the longitudinal transition machinery in
-`state_transitions.py` was **not** run on a real treatment pair - it is
-unit-tested on synthetic data only. The SOX10 regulator **has no CCLE
-RPPA assay** (verified: 0 of 214 assays match), so its high/low proxy was
-**skipped, not faked**.
+**Matched drug-response pair + censor-aware result (2026-07-16).** The
+user-supplied CCLE NP24.2009 file joins to the 5-state landscape on the
+cell-line prefix: 458/504 lines, 10,605 rows, 0 duplicate
+compound x line x dose rows; the GNF 2009 file is a secondary concordance
+source only. 5,842/10,605 rows (0.551) are **right-censored** at the
+row's own dose ceiling, so the original all-rows "PD-0325901 spread 1.798"
+headline is ceiling-dominated and is superseded: on uncensored log10 IC50,
+Mann-Whitney one-vs-rest per compound x state with Benjamini-Hochberg FDR
+and rank-biserial effect sizes (120 contrasts tested, 14 skipped for too
+few uncensored values) -> **46 of 106 valid contrasts FDR-significant**;
+PD-0325901 uncensored state medians S0 -0.33, S1 +0.09, S2 -0.62,
+S3 -1.13, S4 -1.32. Framing (unchanged, stated in the artifact): a
+**matched cross-sectional** cell-line state x sensitivity association,
+NOT a longitudinal transition.
 
-**What remains open.** A matched drug-response pair (DepMap when
-reachable, or a scRNA-seq atlas) to run the transition machinery on real
-data; bootstrap uncertainty on the regulator ranking; cross-validation of
-the 5-state choice (silhouette / gap statistic); marker-gene symbol
-mapping (currently ENSG ids).
+**Documented limitation / honest skip.** The SOX10 regulator **has no
+CCLE RPPA assay** (verified: 0 of 214 assays match), so its high/low
+proxy was **skipped, not faked**. Marker-gene symbol mapping remains open
+(ENSG-keyed artifacts; no GTF / gene-symbol reference on disk) - left
+honestly open, not faked.
+
+**What remains open.** Manual FISH-style confirmation of any transition
+claim; marker-gene symbol mapping; cross-catalog replication on the
+DepMap omics batch now on disk.
 
 ### P08 - ecDNA Oncogene Amplification (83/100, rank 4)
 
@@ -186,34 +214,42 @@ open problem in oncogene amplification - be distinguished from linear
 chromosomal amplification on copy-number features, and what does a
 baseline detector need to be valid?
 
-**Data-access finding (verified, not assumed).** No freely-downloadable
-real TCGA copy-number + ecDNA-label set is reachable from this
-environment. Table from `report/p08_report.md`: GDC filtered query API
-returns 400/500 server-side; returned GDC files are **controlled-access**;
-a guessed GDC open S3 bucket path 404s; cBioPortal copy-number endpoint
-404s on all profile-id variants; the FISH-validated ecDNA labels from
-AmpliconClassifier / eDyNAmiC (the audit's references) are **not
-bulk-downloadable**. Per the portfolio rule "never assume a dataset is
-freely downloadable just because a paper mentions it," the pipeline was
-validated on synthetic data instead, with the real loader prepared and
-logged.
+**Data-access finding (verified, not assumed).** The GDC pull remains
+blocked from this environment (filtered query 500s; returned files are
+**controlled-access**; cBioPortal CNV 404s; FISH-validated ecDNA labels
+from AmpliconClassifier / eDyNAmiC are **not bulk-downloadable**). The
+real-data path was unblocked by a user download instead.
 
-**What actually executed (synthetic, clearly labeled).**
-`project_08/src/ecdna_pipeline.py`: a real GDC `.seg` manifest loader
-(returns empty on controlled access, never fatal), a `.seg` -> feature
-converter that leaves `is_ecdna=None` (no invented label) with structural
-features set to 0 (SV data unavailable), and a labeled synthetic
-baseline: AUROC 0.993 / accuracy 0.958 / F1 0.957 on 60 ecDNA + 60
-linear synthetic amplicons with a deliberately overlapping signature.
-This is a **pipeline-sanity check, not evidence the detector works on
-real ecDNA** - the report states this plainly. Feature histograms in
-`results/cc08_figs/`.
+**What actually executed (real data, 2026-07-16).** 2,257 real TCGA-BRCA
+GDC ASCAT 7-column `.seg` files (`project_08/data/seg_files/`,
+gitignored). `scripts/run_real_seg.py` (file-level, kept for audit) and
+`scripts/run_real_seg_sample.py` (sample-level, primary read):
+- **Sample-level dedup** (grouped by the embedded GDC aliquot UUID):
+  1,214 samples (1,043 as ascat2+ascat3 allelic pairs, 171
+  single-file); per-sample merge + dedup -> **1,188/1,214 samples (97.9%)
+  carry >=1 candidate amplicon** (CN>=4 & size>=100kb), 138,420
+  sample-level amplicons (file-level: 2,127 files, 140,865).
+- **Assembly resolved from the data as GRCh38** (per-chrom max End fits
+  GRCh38, exceeds GRCh37; 0 out-of-range rows). The audit's "chr13 >52M
+  impossible" flag was a **false positive, retracted** -- the GRCh38
+  ONCOGENES reference list is same-assembly, valid.
+- **CN scale verified**: `Copy_Number == Major + Minor` on 342,778 /
+  342,778 allelic rows (integer total copy number).
 
-**What remains open.** Real TCGA `.seg` pull once GDC or an open mirror
-is reachable; manual curation of FISH-validated labels; structural
-features (BFB signatures, circularity) from real SV data; a gradient-
-boosting baseline vs the logistic one; cross-cancer generalisation
-check (train BRCA, test across TCGA panels).
+**Honest boundary (kept, not relaxed).** No FISH-validated ecDNA labels,
+so `is_ecdna=None` for every real-data amplicon and **no real-data
+labeled AUROC is claimed.** The synthetic-baseline AUROC 0.993 remains
+the only labeled result; the real-data outcome is feature extraction
+(CN distribution, focal amplicon calls, oncogene amplification counts,
+sample-level CN entropy) plus a written FISH-label data-access protocol
+(UUID-keyed stratified sample-level split, AUROC + bootstrap CI, SV
+features only when present). P08 is finalized as **real-data feature
+extraction + a labeled data-access gap**.
+
+**What remains open.** Manual curation of FISH/long-read labels to
+close the gap; structural features (BFB signatures, circularity) from
+real SV data; a gradient-boosting baseline vs the logistic one;
+cross-cancer generalisation check.
 
 ---
 
@@ -379,41 +415,45 @@ and the root `README.md`):
 
 ## 7. What's next
 
-Mirrors the open items in `MASTER_PLAN.md`:
+Mirrors the open items in `MASTER_PLAN.md` (post 2026-07-16 unblock; see
+`WORK_COMPLETION_AUDIT.md` for the full correction log):
 
-**P15 - real-data integration (the biggest open gap for a flagship).**
-1. Wrap NetMHCpan (REST/CLI) and MHCflurry as `.fit/.predict_proba` and
-   register them in the LOAFO runner.
-2. Obtain real epitope data (NetMHCpan-shipped set or manually
-   downloaded IEDB per-allele TSVs; scripted IEDB export stays 403) and
-   re-run LOAFO on real data at class and allele levels.
-3. Wire a real population-frequency table (1000 Genomes HLA) into
-   `population_bias_analysis`; add bootstrap CIs, ablations, and figures;
-   extend to the rare-allele (<10 examples) sub-benchmark.
+**P15 - remaining refinement (real-data run now done).** 1. The MHCflurry
+cross-family evaluation (pooled AUROC 0.9871 on 71,510 real rows) and the
+leakage-controlled from-scratch LOAFO (pooled AUROC 0.8819 [0.8791,
+0.8847]) both executed; the population-bias check (rho -0.21, p=0.16,
+n.s.) ran on the AF database. Open: rare-allele (<10 examples)
+sub-benchmark; with/without peptide-dedup and time-split ablations;
+figures.
 
-**P08 - real TCGA pull.** 4. Once GDC's filtered API (or an open mirror)
-   is reachable, pull real `.seg` files through the existing GDC loader;
-   manually curate FISH-validated ecDNA labels; add structural (BFB,
-   circularity) features from real SV data; gradient-boosting baseline
-   and cross-cancer generalisation check.
+**P08 - labels are the only gap.** 2. Real-data feature extraction on
+2,257 GDC ASCAT `.seg` files is done (sample-level: 1,214 samples, 1,188
+with amplicon; GRCh38 resolved from the data; CN scale 342,778/342,778).
+Open: manually curate FISH/long-read-validated ecDNA labels for the same
+TCGA-BRCA aliquots (UUID-keyed; protocol written in
+`report/p08_report.md`); structural (BFB, circularity) features from real
+SV data; gradient-boosting baseline; cross-cancer generalisation check.
+Until labels land, no real-data labeled AUROC is claimed.
 
-**P10 - matched drug-response pair.** 5. Supply a genuine baseline/treated
-   pair (DepMap when its API is reachable, or a matched scRNA-seq drug-
-   response atlas) so the transition machinery runs on real data; add
-   bootstrap uncertainty, silhouette/gap validation of the 5-state
-   choice, and marker-gene symbol mapping.
+**P10 - transition pair + symbols.** 3. The matched cross-sectional
+NP24.2009 response join (censor-aware BH-FDR, 46/106 valid contrasts
+significant) and the bootstrap/silhouette/gap state validation are done.
+Open: a genuine longitudinal baseline/treated pair (DepMap when its API is
+reachable, or a matched scRNA-seq drug-response atlas) so the transition
+machinery runs on real data; marker-gene symbol mapping (no GTF /
+gene-symbol source on disk; left honestly open).
 
-**P13 - production OOD splits.** 6. Build MMseqs2-based OOD splits at
-   production identity cutoffs; run a real function-prediction task (EC
-   classification) against those splits with a simple baseline; apply
-   the failure taxonomy to actual pLM mis-predictions; compute
-   failure-predictability AUROC on real task errors; bootstrap
-   uncertainty on geometry ratios; final report.
+**P13 - scaling is the only gap.** 4. OOD-detection (AUC 0.817),
+failure-predictability (AUROC 0.875) and bootstrap CIs are done; OOD
+splits use Biopython global-alignment identity (MMseqs2 binary absent,
+stated). Open: MMseqs2-based OOD splits at production identity cutoffs, a
+650M vs 3B architecture ablation, and a larger sequence sample; the
+"why not scaled" note in `report/pilot_report.md` records exactly what is
+held at pilot scale.
 
-**Phase E open items (per `MASTER_PLAN.md`).** 7. This master overview
-   report (this file) completes that item; `REPORT_reproducibility.md`,
-   `references.bib`, `LAB_MAPPING.md` / `LAB_MATCHING.csv`, and
-   `PRESENTATION.md` + `CV_SUMMARY.md` exist at the repo root and should
-   be re-verified against this overview for consistency. 8. GitHub
-   portfolio structure with large raw datasets (P10 CCLE files, P13
-   embedding artifacts) kept outside git.
+**Phase E open items (per `MASTER_PLAN.md`).** 5. `FINAL_PORTFOLIO_STATUS.md`
+one-page-per-project status records; re-verify `REPORT_reproducibility.md`,
+`references.bib`, `LAB_MAPPING.md` / `LAB_MATCHING.csv`, and
+`PRESENTATION.md` + `CV_SUMMARY.md` against this overview; whole-repo
+timestamped test log. 6. GitHub portfolio structure with large raw
+datasets (P10 CCLE files, P13 embedding artifacts) kept outside git.

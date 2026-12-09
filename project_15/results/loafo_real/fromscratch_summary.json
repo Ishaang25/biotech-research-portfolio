@@ -1,0 +1,771 @@
+{
+  "model": "from-scratch L2 logistic regression, 422-d features (20-d AA composition + length + 400-d 2-mer counts + family ordinal); fit per fold, NO upstream pMHC weights",
+  "label": "NetMHCpan-4.0 eluted-ligand observed (binary, _el col2)",
+  "protocol": "genuine family-disjoint LOAFO: each fold trains on all non-held families; per-fold assert verifies 0 held-family rows in training; time-split N/A (no date column); strict peptide dedup optional",
+  "config": {
+    "max_rows_per_family": 1500,
+    "min_family_rows": 100,
+    "n_boot": 500,
+    "seed": 42,
+    "ci_level": 0.95,
+    "strict_peptide_dedup": false
+  },
+  "parse_meta": {
+    "n_total_rows_seen": 12868293,
+    "n_nonhla_excluded": 9188888,
+    "n_bad_rows": 0,
+    "n_hla_rows_kept": 71510
+  },
+  "per_family": [
+    {
+      "family": "HLA-A01",
+      "n_train": 69903,
+      "n_train_after_dedup": 69903,
+      "n_dropped_dedup": 0,
+      "n_test": 1500,
+      "n_observed_1": 1489,
+      "prevalence": 0.9927,
+      "auroc": 0.8919958483423897,
+      "auroc_ci": [
+        0.7684107673088112,
+        0.989503616603991
+      ]
+    },
+    {
+      "family": "HLA-A02",
+      "n_train": 69903,
+      "n_test": 1500,
+      "auroc": null,
+      "n_train_after_dedup": 69903,
+      "n_dropped_dedup": 0,
+      "n_observed_1": 1500,
+      "prevalence": 1.0,
+      "auroc_ci": [
+        null,
+        null
+      ],
+      "skip_reason": "single-class test"
+    },
+    {
+      "family": "HLA-A03",
+      "n_train": 69903,
+      "n_train_after_dedup": 69903,
+      "n_dropped_dedup": 0,
+      "n_test": 1500,
+      "n_observed_1": 896,
+      "prevalence": 0.5973,
+      "auroc": 0.8154971322138127,
+      "auroc_ci": [
+        0.7924486182853495,
+        0.8399260804545011
+      ]
+    },
+    {
+      "family": "HLA-A11",
+      "n_train": 69903,
+      "n_train_after_dedup": 69903,
+      "n_dropped_dedup": 0,
+      "n_test": 1500,
+      "n_observed_1": 572,
+      "prevalence": 0.3813,
+      "auroc": 0.8593542771883289,
+      "auroc_ci": [
+        0.8403850196556558,
+        0.8769826092699907
+      ]
+    },
+    {
+      "family": "HLA-A23",
+      "n_train": 69903,
+      "n_train_after_dedup": 69903,
+      "n_dropped_dedup": 0,
+      "n_test": 1500,
+      "n_observed_1": 68,
+      "prevalence": 0.0453,
+      "auroc": 0.9283807098258298,
+      "auroc_ci": [
+        0.8979417824700904,
+        0.9543496815835711
+      ]
+    },
+    {
+      "family": "HLA-A24",
+      "n_train": 69903,
+      "n_train_after_dedup": 69903,
+      "n_dropped_dedup": 0,
+      "n_test": 1500,
+      "n_observed_1": 1365,
+      "prevalence": 0.91,
+      "auroc": 0.9882838149504817,
+      "auroc_ci": [
+        0.9806776573330754,
+        0.9943232963975784
+      ]
+    },
+    {
+      "family": "HLA-A26",
+      "n_train": 69903,
+      "n_train_after_dedup": 69903,
+      "n_dropped_dedup": 0,
+      "n_test": 1500,
+      "n_observed_1": 87,
+      "prevalence": 0.058,
+      "auroc": 0.8484353011038713,
+      "auroc_ci": [
+        0.8078884487851793,
+        0.8775329249741726
+      ]
+    },
+    {
+      "family": "HLA-A29",
+      "n_train": 69903,
+      "n_train_after_dedup": 69903,
+      "n_dropped_dedup": 0,
+      "n_test": 1500,
+      "n_observed_1": 1481,
+      "prevalence": 0.9873,
+      "auroc": 0.9993603184192759,
+      "auroc_ci": [
+        0.9982799845299846,
+        0.999949551518772
+      ]
+    },
+    {
+      "family": "HLA-A30",
+      "n_train": 70791,
+      "n_train_after_dedup": 70791,
+      "n_dropped_dedup": 0,
+      "n_test": 612,
+      "n_observed_1": 52,
+      "prevalence": 0.085,
+      "auroc": 0.7898695054945055,
+      "auroc_ci": [
+        0.7183054071507239,
+        0.8468091494816943
+      ]
+    },
+    {
+      "family": "HLA-A31",
+      "n_train": 69903,
+      "n_train_after_dedup": 69903,
+      "n_dropped_dedup": 0,
+      "n_test": 1500,
+      "n_observed_1": 382,
+      "prevalence": 0.2547,
+      "auroc": 0.7841765868370034,
+      "auroc_ci": [
+        0.7564681350035554,
+        0.8065817052293793
+      ]
+    },
+    {
+      "family": "HLA-A32",
+      "n_train": 69903,
+      "n_train_after_dedup": 69903,
+      "n_dropped_dedup": 0,
+      "n_test": 1500,
+      "n_observed_1": 116,
+      "prevalence": 0.0773,
+      "auroc": 0.9738763205102652,
+      "auroc_ci": [
+        0.961707380413044,
+        0.9832397091997892
+      ]
+    },
+    {
+      "family": "HLA-A66",
+      "n_train": 70642,
+      "n_train_after_dedup": 70642,
+      "n_dropped_dedup": 0,
+      "n_test": 761,
+      "n_observed_1": 71,
+      "prevalence": 0.0933,
+      "auroc": 0.5697897530108185,
+      "auroc_ci": [
+        0.5188056758993007,
+        0.6299235643107199
+      ]
+    },
+    {
+      "family": "HLA-A68",
+      "n_train": 69903,
+      "n_train_after_dedup": 69903,
+      "n_dropped_dedup": 0,
+      "n_test": 1500,
+      "n_observed_1": 376,
+      "prevalence": 0.2507,
+      "auroc": 0.8778323048383434,
+      "auroc_ci": [
+        0.8613603584429912,
+        0.8949705807190258
+      ]
+    },
+    {
+      "family": "HLA-B07",
+      "n_train": 69903,
+      "n_test": 1500,
+      "auroc": null,
+      "n_train_after_dedup": 69903,
+      "n_dropped_dedup": 0,
+      "n_observed_1": 1500,
+      "prevalence": 1.0,
+      "auroc_ci": [
+        null,
+        null
+      ],
+      "skip_reason": "single-class test"
+    },
+    {
+      "family": "HLA-B08",
+      "n_train": 69903,
+      "n_train_after_dedup": 69903,
+      "n_dropped_dedup": 0,
+      "n_test": 1500,
+      "n_observed_1": 894,
+      "prevalence": 0.596,
+      "auroc": 0.9527967897460886,
+      "auroc_ci": [
+        0.9421894505563388,
+        0.9621273104041728
+      ]
+    },
+    {
+      "family": "HLA-B13",
+      "n_train": 69903,
+      "n_train_after_dedup": 69903,
+      "n_dropped_dedup": 0,
+      "n_test": 1500,
+      "n_observed_1": 117,
+      "prevalence": 0.078,
+      "auroc": 0.7812695057814363,
+      "auroc_ci": [
+        0.7382359647876623,
+        0.8173075665652527
+      ]
+    },
+    {
+      "family": "HLA-B14",
+      "n_train": 69903,
+      "n_train_after_dedup": 69903,
+      "n_dropped_dedup": 0,
+      "n_test": 1500,
+      "n_observed_1": 122,
+      "prevalence": 0.0813,
+      "auroc": 0.8365414356753671,
+      "auroc_ci": [
+        0.8059473904603051,
+        0.8645128362100573
+      ]
+    },
+    {
+      "family": "HLA-B15",
+      "n_train": 69903,
+      "n_test": 1500,
+      "auroc": null,
+      "n_train_after_dedup": 69903,
+      "n_dropped_dedup": 0,
+      "n_observed_1": 1500,
+      "prevalence": 1.0,
+      "auroc_ci": [
+        null,
+        null
+      ],
+      "skip_reason": "single-class test"
+    },
+    {
+      "family": "HLA-B18",
+      "n_train": 69903,
+      "n_train_after_dedup": 69903,
+      "n_dropped_dedup": 0,
+      "n_test": 1500,
+      "n_observed_1": 301,
+      "prevalence": 0.2007,
+      "auroc": 0.9445107911077614,
+      "auroc_ci": [
+        0.9310973769996059,
+        0.9570342247321221
+      ]
+    },
+    {
+      "family": "HLA-B27",
+      "n_train": 69903,
+      "n_test": 1500,
+      "auroc": null,
+      "n_train_after_dedup": 69903,
+      "n_dropped_dedup": 0,
+      "n_observed_1": 1500,
+      "prevalence": 1.0,
+      "auroc_ci": [
+        null,
+        null
+      ],
+      "skip_reason": "single-class test"
+    },
+    {
+      "family": "HLA-B35",
+      "n_train": 69903,
+      "n_train_after_dedup": 69903,
+      "n_dropped_dedup": 0,
+      "n_test": 1500,
+      "n_observed_1": 494,
+      "prevalence": 0.3293,
+      "auroc": 0.9623212144139214,
+      "auroc_ci": [
+        0.9523744677756806,
+        0.9716673776222563
+      ]
+    },
+    {
+      "family": "HLA-B37",
+      "n_train": 71003,
+      "n_train_after_dedup": 71003,
+      "n_dropped_dedup": 0,
+      "n_test": 400,
+      "n_observed_1": 41,
+      "prevalence": 0.1025,
+      "auroc": 0.8865412052449215,
+      "auroc_ci": [
+        0.8458394906424213,
+        0.9272542404621428
+      ]
+    },
+    {
+      "family": "HLA-B38",
+      "n_train": 71269,
+      "n_train_after_dedup": 71269,
+      "n_dropped_dedup": 0,
+      "n_test": 134,
+      "n_observed_1": 9,
+      "prevalence": 0.0672,
+      "auroc": 0.896,
+      "auroc_ci": [
+        0.7251943828529194,
+        1.0
+      ]
+    },
+    {
+      "family": "HLA-B39",
+      "n_train": 69903,
+      "n_train_after_dedup": 69903,
+      "n_dropped_dedup": 0,
+      "n_test": 1500,
+      "n_observed_1": 322,
+      "prevalence": 0.2147,
+      "auroc": 0.9537773255016925,
+      "auroc_ci": [
+        0.9441303094422003,
+        0.9637186031874436
+      ]
+    },
+    {
+      "family": "HLA-B40",
+      "n_train": 69903,
+      "n_test": 1500,
+      "auroc": null,
+      "n_train_after_dedup": 69903,
+      "n_dropped_dedup": 0,
+      "n_observed_1": 1500,
+      "prevalence": 1.0,
+      "auroc_ci": [
+        null,
+        null
+      ],
+      "skip_reason": "single-class test"
+    },
+    {
+      "family": "HLA-B41",
+      "n_train": 69903,
+      "n_train_after_dedup": 69903,
+      "n_dropped_dedup": 0,
+      "n_test": 1500,
+      "n_observed_1": 141,
+      "prevalence": 0.094,
+      "auroc": 0.8059430432264024,
+      "auroc_ci": [
+        0.7688002354437219,
+        0.8392457307966106
+      ]
+    },
+    {
+      "family": "HLA-B42",
+      "n_train": 71273,
+      "n_train_after_dedup": 71273,
+      "n_dropped_dedup": 0,
+      "n_test": 130,
+      "n_observed_1": 10,
+      "prevalence": 0.0769,
+      "auroc": 0.9233333333333333,
+      "auroc_ci": [
+        0.7989597251383852,
+        0.9974475259552404
+      ]
+    },
+    {
+      "family": "HLA-B44",
+      "n_train": 69903,
+      "n_test": 1500,
+      "auroc": null,
+      "n_train_after_dedup": 69903,
+      "n_dropped_dedup": 0,
+      "n_observed_1": 1500,
+      "prevalence": 1.0,
+      "auroc_ci": [
+        null,
+        null
+      ],
+      "skip_reason": "single-class test"
+    },
+    {
+      "family": "HLA-B45",
+      "n_train": 69903,
+      "n_train_after_dedup": 69903,
+      "n_dropped_dedup": 0,
+      "n_test": 1500,
+      "n_observed_1": 122,
+      "prevalence": 0.0813,
+      "auroc": 0.7186585452901568,
+      "auroc_ci": [
+        0.6732191316973548,
+        0.7604060217544748
+      ]
+    },
+    {
+      "family": "HLA-B46",
+      "n_train": 69903,
+      "n_train_after_dedup": 69903,
+      "n_dropped_dedup": 0,
+      "n_test": 1500,
+      "n_observed_1": 375,
+      "prevalence": 0.25,
+      "auroc": 0.9630364444444445,
+      "auroc_ci": [
+        0.9545144645511427,
+        0.9717437074519422
+      ]
+    },
+    {
+      "family": "HLA-B47",
+      "n_train": 71037,
+      "n_train_after_dedup": 71037,
+      "n_dropped_dedup": 0,
+      "n_test": 366,
+      "n_observed_1": 26,
+      "prevalence": 0.071,
+      "auroc": 0.9002262443438914,
+      "auroc_ci": [
+        0.8530678572753236,
+        0.9424962111764069
+      ]
+    },
+    {
+      "family": "HLA-B49",
+      "n_train": 69903,
+      "n_train_after_dedup": 69903,
+      "n_dropped_dedup": 0,
+      "n_test": 1500,
+      "n_observed_1": 99,
+      "prevalence": 0.066,
+      "auroc": 0.7910727546701851,
+      "auroc_ci": [
+        0.7501634645630364,
+        0.8305731517751442
+      ]
+    },
+    {
+      "family": "HLA-B50",
+      "n_train": 69903,
+      "n_train_after_dedup": 69903,
+      "n_dropped_dedup": 0,
+      "n_test": 1500,
+      "n_observed_1": 131,
+      "prevalence": 0.0873,
+      "auroc": 0.8154389173576299,
+      "auroc_ci": [
+        0.782004658005065,
+        0.8442763957811019
+      ]
+    },
+    {
+      "family": "HLA-B51",
+      "n_train": 69903,
+      "n_train_after_dedup": 69903,
+      "n_dropped_dedup": 0,
+      "n_test": 1500,
+      "n_observed_1": 862,
+      "prevalence": 0.5747,
+      "auroc": 0.9279869662300257,
+      "auroc_ci": [
+        0.9143456066265075,
+        0.9403620397997625
+      ]
+    },
+    {
+      "family": "HLA-B54",
+      "n_train": 69903,
+      "n_train_after_dedup": 69903,
+      "n_dropped_dedup": 0,
+      "n_test": 1500,
+      "n_observed_1": 202,
+      "prevalence": 0.1347,
+      "auroc": 0.881905139666509,
+      "auroc_ci": [
+        0.8589983471821724,
+        0.9008217320489482
+      ]
+    },
+    {
+      "family": "HLA-B56",
+      "n_train": 69903,
+      "n_train_after_dedup": 69903,
+      "n_dropped_dedup": 0,
+      "n_test": 1500,
+      "n_observed_1": 121,
+      "prevalence": 0.0807,
+      "auroc": 0.8761708987828047,
+      "auroc_ci": [
+        0.8460128924187321,
+        0.9032431538077303
+      ]
+    },
+    {
+      "family": "HLA-B57",
+      "n_train": 69903,
+      "n_test": 1500,
+      "auroc": null,
+      "n_train_after_dedup": 69903,
+      "n_dropped_dedup": 0,
+      "n_observed_1": 1500,
+      "prevalence": 1.0,
+      "auroc_ci": [
+        null,
+        null
+      ],
+      "skip_reason": "single-class test"
+    },
+    {
+      "family": "HLA-B58",
+      "n_train": 69903,
+      "n_train_after_dedup": 69903,
+      "n_dropped_dedup": 0,
+      "n_test": 1500,
+      "n_observed_1": 847,
+      "prevalence": 0.5647,
+      "auroc": 0.9763131202641158,
+      "auroc_ci": [
+        0.9695920115892959,
+        0.9823136343657073
+      ]
+    },
+    {
+      "family": "HLA-B73",
+      "n_train": 69903,
+      "n_train_after_dedup": 69903,
+      "n_dropped_dedup": 0,
+      "n_test": 1500,
+      "n_observed_1": 106,
+      "prevalence": 0.0707,
+      "auroc": 0.7586962995046154,
+      "auroc_ci": [
+        0.7194933218983854,
+        0.7989796753259448
+      ]
+    },
+    {
+      "family": "HLA-C01",
+      "n_train": 69903,
+      "n_train_after_dedup": 69903,
+      "n_dropped_dedup": 0,
+      "n_test": 1500,
+      "n_observed_1": 326,
+      "prevalence": 0.2173,
+      "auroc": 0.9850963096121487,
+      "auroc_ci": [
+        0.9798257142702401,
+        0.9899249491250985
+      ]
+    },
+    {
+      "family": "HLA-C02",
+      "n_train": 69903,
+      "n_train_after_dedup": 69903,
+      "n_dropped_dedup": 0,
+      "n_test": 1500,
+      "n_observed_1": 375,
+      "prevalence": 0.25,
+      "auroc": 0.9668266666666667,
+      "auroc_ci": [
+        0.9585019425717349,
+        0.9742125188209885
+      ]
+    },
+    {
+      "family": "HLA-C03",
+      "n_train": 69903,
+      "n_train_after_dedup": 69903,
+      "n_dropped_dedup": 0,
+      "n_test": 1500,
+      "n_observed_1": 680,
+      "prevalence": 0.4533,
+      "auroc": 0.9817808464849354,
+      "auroc_ci": [
+        0.9760653824071133,
+        0.9868510043386264
+      ]
+    },
+    {
+      "family": "HLA-C04",
+      "n_train": 69903,
+      "n_train_after_dedup": 69903,
+      "n_dropped_dedup": 0,
+      "n_test": 1500,
+      "n_observed_1": 384,
+      "prevalence": 0.256,
+      "auroc": 0.9576262880824373,
+      "auroc_ci": [
+        0.9478419205398133,
+        0.9659737517780442
+      ]
+    },
+    {
+      "family": "HLA-C05",
+      "n_train": 69903,
+      "n_train_after_dedup": 69903,
+      "n_dropped_dedup": 0,
+      "n_test": 1500,
+      "n_observed_1": 908,
+      "prevalence": 0.6053,
+      "auroc": 0.9347690201214431,
+      "auroc_ci": [
+        0.9225126935458511,
+        0.9476436908002649
+      ]
+    },
+    {
+      "family": "HLA-C06",
+      "n_train": 69903,
+      "n_train_after_dedup": 69903,
+      "n_dropped_dedup": 0,
+      "n_test": 1500,
+      "n_observed_1": 426,
+      "prevalence": 0.284,
+      "auroc": 0.9190359412839544,
+      "auroc_ci": [
+        0.9032185429108197,
+        0.9329729839412082
+      ]
+    },
+    {
+      "family": "HLA-C07",
+      "n_train": 69903,
+      "n_train_after_dedup": 69903,
+      "n_dropped_dedup": 0,
+      "n_test": 1500,
+      "n_observed_1": 325,
+      "prevalence": 0.2167,
+      "auroc": 0.8698684124386252,
+      "auroc_ci": [
+        0.8480614202491311,
+        0.8942053247872167
+      ]
+    },
+    {
+      "family": "HLA-C08",
+      "n_train": 69903,
+      "n_train_after_dedup": 69903,
+      "n_dropped_dedup": 0,
+      "n_test": 1500,
+      "n_observed_1": 715,
+      "prevalence": 0.4767,
+      "auroc": 0.9463293394503586,
+      "auroc_ci": [
+        0.9356586865847495,
+        0.9570570613647036
+      ]
+    },
+    {
+      "family": "HLA-C12",
+      "n_train": 69903,
+      "n_train_after_dedup": 69903,
+      "n_dropped_dedup": 0,
+      "n_test": 1500,
+      "n_observed_1": 272,
+      "prevalence": 0.1813,
+      "auroc": 0.931970324774861,
+      "auroc_ci": [
+        0.9187740884356016,
+        0.9449254978384152
+      ]
+    },
+    {
+      "family": "HLA-C14",
+      "n_train": 69903,
+      "n_train_after_dedup": 69903,
+      "n_dropped_dedup": 0,
+      "n_test": 1500,
+      "n_observed_1": 473,
+      "prevalence": 0.3153,
+      "auroc": 0.9872244329118042,
+      "auroc_ci": [
+        0.9829925897248876,
+        0.990998328749989
+      ]
+    },
+    {
+      "family": "HLA-C15",
+      "n_train": 69903,
+      "n_train_after_dedup": 69903,
+      "n_dropped_dedup": 0,
+      "n_test": 1500,
+      "n_observed_1": 374,
+      "prevalence": 0.2493,
+      "auroc": 0.9655897075445712,
+      "auroc_ci": [
+        0.9565891280203955,
+        0.974700637783432
+      ]
+    },
+    {
+      "family": "HLA-C16",
+      "n_train": 69903,
+      "n_train_after_dedup": 69903,
+      "n_dropped_dedup": 0,
+      "n_test": 1500,
+      "n_observed_1": 558,
+      "prevalence": 0.372,
+      "auroc": 0.9746155133971037,
+      "auroc_ci": [
+        0.9671853329926247,
+        0.9811242334125265
+      ]
+    },
+    {
+      "family": "HLA-C17",
+      "n_train": 69903,
+      "n_train_after_dedup": 69903,
+      "n_dropped_dedup": 0,
+      "n_test": 1500,
+      "n_observed_1": 125,
+      "prevalence": 0.0833,
+      "auroc": 0.870656,
+      "auroc_ci": [
+        0.8443175908851975,
+        0.8958178655081832
+      ]
+    }
+  ],
+  "pooled_auroc": 0.881933299677184,
+  "pooled_auroc_ci": [
+    0.8791254519534935,
+    0.884674980296452
+  ],
+  "prevalence_summary": {
+    "pooled_n": 60903,
+    "pooled_prevalence": 0.2995,
+    "per_family_prevalence_min": 0.0453,
+    "per_family_prevalence_median": 0.25,
+    "per_family_prevalence_max": 1.0,
+    "per_family_auroc_mean": 0.8926840144464252,
+    "n_folds_benchmarked": 45
+  },
+  "runtime_s": 330.8
+}

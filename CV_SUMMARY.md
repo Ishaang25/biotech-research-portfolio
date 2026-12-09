@@ -6,34 +6,55 @@ claimed that was not executed. Use the per-project reports for detail.
 
 ## Headline
 Built and ran a 20-project computational-biology research portfolio to a
-research-assistant standard: 4 flagship projects (two on real data), 6
-supporting projects (synthetic-validated with passing test suites), and 10
-exploratory protocol-only investigations — with an explicit, enforced
-integrity posture (no fabricated data/citations/results; leakage controls;
+research-assistant standard: 4 flagship projects (three with executed
+real-data results, one a real-data pilot), 6 supporting projects
+(synthetic-validated with passing test suites), and 10 exploratory
+protocol-only investigations — with an explicit, enforced integrity
+posture (no fabricated data/citations/results; leakage controls;
 data-access verified, not assumed; a high test score is not treated as a
 biological discovery).
 
 ## Flagship projects (deepest work)
 - **P13 — Protein language-model failure analysis.** Computed real ESM-2 650M
-  (fair-esm) mean-pooled embeddings (1280-d, CPU) on 5 protein families;
-  built OOD identity-based splits and a failure taxonomy; quantified
-  inter/within-family embedding geometry (ratio 1.40). Real computed
-  artifacts in `project_13/results/`.
-- **P10 — Cancer cell-state transitions.** Fit 5 cell states on the real
+  (fair-esm) mean-pooled embeddings (1280-d, CPU) on 125 UniProt sequences
+  (5 families); OOD-detection AUC 0.817 [0.775–0.858], failure-predictability
+  AUROC 0.875; bootstrap CIs on geometry ratios (1.660 [1.549, 1.979]).
+  OOD splits use Biopython global-alignment identity (MMseqs2 binary
+  absent, stated); "why not scaled" limits explicit in the pilot report.
+  Real computed artifacts in `project_13/results/`.
+- **P10 — Cancer cell-state landscape.** Fit 5 cell states on the real
   Broad CCLE dataset (1019 expression + 899 RPPA protein assays on disk);
   regulator scoring by one-vs-rest Mann-Whitney. Real-data finding, e.g.
-  E-Cadherin as a top state separator (p ~ 2e-77). Honest limitation
-  documented: cross-sectional, not longitudinal.
-- **P15 — pMHC / HLA generalisation.** Implemented the
-  Leave-One-Allele-Family-Out benchmark harness (per-family AUROC/AUPRC/
-  Spearman/F1 + population-bias analysis) with synthetic-validated tests.
-  Real IEDB download was bot-blocked (403); NetMHCpan/MHCflurry integration
-  is designed but pending. Stated as harness-complete, not a real-data result.
-- **P08 — ecDNA oncogene amplification.** Built the copy-number /
-  amplicon-feature pipeline; real-data path is documented but data-blocked
-  (GDC controlled access + API 400/500; cBioPortal 404; FISH-validated
-  labels not bulk-downloadable) — explicitly NOT faked; synthetic baseline
-  AUROC 0.993.
+  E-Cadherin as a top state separator (p ~ 2e-77). **Matched
+  cross-sectional** drug-response join (NP24.2009, 458/504 lines,
+  10,605 rows) with a censor-aware analysis: 5,842/10,605 rows
+  right-censored, Mann-Whitney one-vs-rest + Benjamini-Hochberg FDR +
+  rank-biserial effect sizes -> 46 of 106 valid contrasts
+  FDR-significant; the ceiling-dominated all-rows headline is explicitly
+  superseded. NOT a longitudinal transition (stated in every artifact);
+  SOX10 proxy honestly skipped (no CCLE RPPA assay); ENSG symbol mapping
+  left open.
+- **P15 — pMHC / HLA generalisation.** Left-one-allele-family-out
+  evaluation of MHCflurry 2.5.37 (pre-trained pan Class-I) on **71,510
+  real HLA eluted-ligand rows** (NetMHCpan-4.0 observed label):
+  cross-family pooled AUROC 0.9871 (45/52 families). Because the
+  pre-trained model has seen these families, I also built a
+  **leakage-controlled from-scratch LOAFO** (family-disjoint logistic on
+  422-d peptide features): pooled AUROC 0.8819 [0.8791, 0.8847]; the
+  0.987 -> 0.882 gap quantifies family exposure. Population-bias check
+  (family AUROC vs AF-database frequency): Spearman rho -0.21, p=0.16,
+  n.s. — a negative result kept, not fished. The IEDB 403 finding is
+  kept as a record.
+- **P08 — ecDNA oncogene amplification.** Extracted copy-number /
+  amplicon features from **2,257 real TCGA-BRCA GDC ASCAT `.seg`
+  files** (1,214 samples after UUID dedup; 1,188 with a candidate
+  amplicon). Assembly resolved from the data as **GRCh38** (correcting an
+  earlier false-positive chr13 flag); CN scale verified
+  (Copy_Number == Major+Minor on 342,778/342,778 rows). No
+  FISH-validated ecDNA labels are available, so **no real-data labeled
+  AUROC is claimed** — the synthetic baseline (AUROC 0.993, pipeline
+  sanity only) remains the labeled reference, and a precise FISH-label
+  data-access protocol is written.
 
 ## Supporting projects (synthetic-validated, tests passing)
 P04 (CIR + ECE), P05 (active-learning acquisition: EIG/UCB), P09

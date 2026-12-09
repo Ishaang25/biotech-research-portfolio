@@ -32,34 +32,44 @@ repo; nothing here is claimed that was not run.
   citable and defensible.
 
 ## Slide 4 — Flagship P13: pLM failure analysis
-- Real ESM-2 650M embeddings, 5 families, mean-pooled 1280-d, CPU
-- OOD identity-based splits; failure taxonomy; k-mer Jaccard OOD proxy
-- Result: global inter/within-family embedding geometry ratio = 1.40
+- Real ESM-2 650M embeddings, 125 UniProt sequences (5 families),
+  mean-pooled 1280-d, CPU
+- OOD-detection AUC 0.817 [0.775-0.858]; failure-predictability AUROC 0.875
+- OOD splits use Biopython global-alignment identity (MMseqs2 binary
+  absent, stated honestly); "why not scaled" limits explicit
 - Honest negative: k-mer OOD proxy is degenerate for diverse real families
-  -> motivates MMseqs2
-- *Note:* point to `project_13/results/figures` and the pilot report.
+- *Note:* point to `project_13/results/figures`, `results/ood_scales.json`,
+  and the pilot report.
 
 ## Slide 5 — Flagship P15: pMHC HLA generalisation
-- Leave-One-Allele-Family-Out (LOAFO) benchmark design
-- Per-family AUROC / AUPRC / Spearman / F1 + population-bias analysis
-- Real IEDB download bot-blocked (403); NetMHCpan/MHCflurry fallback designed
-- Harness synthetic-validated; single-class fold handled, not fatal
-- *Note:* explicitly a harness-complete project; real-data run pending.
+- MHCflurry 2.5.37 cross-family evaluation on 71,510 real HLA
+  eluted-ligand rows: pooled AUROC 0.9871 (45/52 families)
+- Leakage-controlled from-scratch LOAFO (family-disjoint, 422-d features):
+  pooled AUROC 0.8819 [0.8791, 0.8847] -- the gap quantifies family exposure
+- Population-bias check: Spearman rho -0.21, p=0.16, n.s. (negative result
+  kept, not fished)
+- *Note:* the pre-trained-model number is NOT leakage-controlled; the
+  from-scratch number is the controlled one. Stated in every artifact.
 
-## Slide 6 — Flagship P10: cancer cell-state transitions
+## Slide 6 — Flagship P10: cancer cell-state landscape + matched response
 - Real Broad CCLE: 1019 expression + 899 RPPA protein assays on disk
 - 5-state KMeans landscape; regulator scoring (one-vs-rest Mann-Whitney)
-- Finding: E-Cadherin as a top state separator (p ~ 2e-77)
-- Limitation: cross-sectional, not longitudinal; SOX10 proxy skipped
-  (not in CCLE RPPA)
+- Matched cross-sectional NP24.2009 join (458/504 lines, 10,605 rows),
+  censor-aware: 5,842 rows right-censored, BH-FDR + rank-biserial ->
+  46/106 valid contrasts significant; ceiling-dominated headline superseded
+- Limitation: matched cross-section, NOT a longitudinal transition;
+  SOX10 proxy skipped (not in CCLE RPPA); ENSG symbol mapping open
 - *Note:* real-data finding, honestly bounded.
 
 ## Slide 7 — Flagship P08: ecDNA oncogene amplification
-- Copy-number entropy + breakpoint-density amplicon features; logistic baseline
-- Real-data path data-blocked: GDC controlled access + API 400/500; cBioPortal 404
-- FISH-validated ecDNA labels not bulk-downloadable -> NOT faked
-- Synthetic baseline AUROC 0.993
-- *Note:* the value is the pipeline + a clean documented data-access finding.
+- Feature extraction on 2,257 real TCGA-BRCA GDC ASCAT .seg files:
+  1,214 samples (UUID dedup), 1,188 with a candidate amplicon
+- Assembly resolved from the data as GRCh38 (earlier false-positive
+  chr13 flag retracted); CN scale 342,778/342,778 rows verified
+- No FISH-validated labels -> NO real-data labeled AUROC claimed
+  (synthetic AUROC 0.993 = pipeline sanity only); data-access protocol
+  written
+- *Note:* the value is real-data extraction + an honest labeled gap.
 
 ## Slide 8 — Supporting projects (synthetic-validated)
 - P04 CIR + ECE; P05 active-learning acquisition (EIG/UCB); P09
@@ -89,10 +99,17 @@ repo; nothing here is claimed that was not run.
 - *Note:* the portfolio is auditable line by line.
 
 ## Slide 12 — What's next / open items
-- P15: wrap NetMHCpan/MHCflurry, run LOAFO on real data, add population freq
-- P08: real TCGA .seg pull once GDC / open mirror reachable
-- P10: matched drug-response pair to run transition machinery on real data
-- Consolidation: GitHub structure, lab-matching (no implied agreement)
+- P15: rare-allele (<10 examples) sub-benchmark; peptide-dedup and
+  time-split ablations; figures
+- P08: FISH/long-read ecDNA labels for the same TCGA-BRCA aliquots
+  (UUID-keyed protocol written); structural BFB/circularity features;
+  gradient-boosting baseline
+- P10: a genuine longitudinal baseline/treated pair (DepMap when its API
+  is reachable, or a matched scRNA-seq atlas); marker-gene symbol mapping
+- P13: MMseqs2-based OOD splits at production identity cutoffs; 650M vs 3B
+  ablation; larger sequence sample
+- Consolidation: `FINAL_PORTFOLIO_STATUS.md` one-page status records,
+  whole-repo timestamped test log
 - *Note:* these are honest open loops, not gaps hidden.
 
 ---

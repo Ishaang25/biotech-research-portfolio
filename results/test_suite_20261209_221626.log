@@ -1,0 +1,23 @@
+[SKIP] project_01 (3.1s) no tests ran in 0.01s
+[SKIP] project_02 (3.3s) no tests ran in 0.01s
+[SKIP] project_03 (2.4s) no tests ran in 0.01s
+[PASS] project_04 (3.3s) ......                                                                   [100%] | 6 passed in 0.46s
+[PASS] project_05 (4.1s) ........                                                                 [100%] | 8 passed in 0.52s
+[SKIP] project_06 (1.8s) no tests ran in 0.01s
+[SKIP] project_07 (2.5s) no tests ran in 0.01s
+[PASS] project_08 (12.6s) .............                                                            [100%] | 13 passed in 9.22s
+[PASS] project_09 (10.0s) ......                                                                   [100%] | 6 passed in 6.12s
+[PASS] project_10 (78.7s) ..........                                                               [100%] | 10 passed in 74.87s (0:01:14)
+[PASS] project_11 (1.9s) .......                                                                  [100%] | 7 passed in 0.19s
+[PASS] project_12 (4.1s) .....                                                                    [100%] | 5 passed in 1.03s
+[PASS] project_13 (9.3s) ....................                                                     [100%] | 20 passed in 6.69s
+[PASS] project_14 (10.7s) one class is present in y_true. ROC AUC score is not defined in that case. |     warnings.warn( | -- Docs: https://docs.pytest.org/en/stable/how-to/capture-warnings.html | 4 passed, 1 warning in 8.12s
+[PASS] project_15 (75.4s)   Did you mean to use `assert` instead of `return`? |     warnings.warn( | -- Docs: https://docs.pytest.org/en/stable/how-to/capture-warnings.html | 24 passed, 1 skipped, 1 warning in 69.71s (0:01:09)
+[SKIP] project_16 (0.5s) no tests ran in 0.00s
+[SKIP] project_17 (0.5s) no tests ran in 0.00s
+[SKIP] project_18 (0.5s) no tests ran in 0.00s
+[SKIP] project_19 (0.5s) no tests ran in 0.00s
+[SKIP] project_20 (0.5s) no tests ran in 0.00s
+
+projects: 20  passed: 10  skipped(no tests): 10  failed: 0
+skipped: project_01, project_02, project_03, project_06, project_07, project_16, project_17, project_18, project_19, project_20

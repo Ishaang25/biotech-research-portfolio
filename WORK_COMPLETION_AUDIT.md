@@ -252,52 +252,62 @@ disk and gitignored.
 ### E. **Claims needing reframing / independent validation**  ⚠ main P08 fixes
 1. **Sample double-counting inflates the real-data aggregates.** Verified:
    2,257 files → **1,214 distinct samples** (the UUID is embedded in the
-   filename as `TCGA-BRCA.<uuid>...` — 1,711 samples have exactly one file,
-   **1,043 samples have two files**, and every two-file sample is an
+   filename as `TCGA-BRCA.<uuid>...` — **171 samples have exactly one
+   file** (113 wgs-only + 41 ascat2-only + 17 ascat3-only), and
+   **1,043 samples have two files**, every one of which is an
    **`ascat2.allelic_specific` + `ascat3.allelic_specific` pair** — two
    allelic-specific ASCAT calls for the *same* sample, not two independent
    samples). The runner `run_real_seg.py` iterates **per file** and computes
    `sample_cnv_entropy` per file, so the 140,865 amplicons / "2,127 files
    with amplicon" / CN-entropy aggregates are **file-level, double-counting
-   1,043 samples.** The wgs-only files (113) and ascat-only strays (41
-   ascat2, 17 ascat3) add another ~75 samples with a single file. This must
-   be **deduplicated to the sample level** (or, at minimum, reported both
-   ways with the sample count stated) so the "94% of files have an
-   amplicon" / oncogene-hit figures are not read as independent samples.
-2. **Oncogene coordinate mapping is not validated — assembly consistency
-   unconfirmed.** The fixed `ONCOGENES` reference list (EGFR
-   chr7:55.26M, MYC chr8:128.58M, CDK4 chr12:34.02M, CCND1
-   chr11:4.99M, ERBB2 chr17:41.21M, AURKA chr10:47.36M) has **no
-   recorded assembly**, and the ASCAT `.seg` files have **no recorded
-   assembly** either. TCGA/GDC segment data is *typically* GRCh37, but
-   that is unconfirmed here — it must be checked against the files (or the
-   sample metadata) before any oncogene hit is reused. Raw start/end
-   overlap on matching chromosome numbers is **only valid if both sides
-   share an assembly**; if they differ, a liftover (or a same-assembly
-   reference list) is required first. So the reported "oncogene
-   amplifications MYC 1258, EGFR 818, CDK4 808, AURKA 606, ERBB2 597,
-   CCND1 482" are **not to be reused as-is** until assembly consistency
-   is confirmed. Independently of the assembly question, a **verified
-   data-quality flag** exists: **1,118 chr13 segments have End > 52 Mb**
-   (concretely up to 114,343,123 bp), beyond both GRCh37 (50.8M) and
-   GRCh38 (51.2M) — impossible on any human assembly. This is a hard
-   anomaly to surface (and to decide how to handle: mask, cap, or exclude),
-   not silently keep.
+   1,043 samples.** Corrected sample-level view (new
+   `scripts/run_real_seg_sample.py` →
+   `results/real_seg_sample_summary.json`): **1,188 / 1,214 samples have ≥1
+   amplicon** (138,420 candidate amplicons, de-duplicated within sample by
+   (chrom,start,end,cn)), with the file-level figures kept side-by-side as
+   audit material, not the headline.
+2. **Oncogene coordinate mapping — RESOLVED: the data are GRCh38, and the
+   reference list is GRCh38, so the overlap is valid.** The audit's
+   original "chr13 End > 52 Mb is impossible on any human assembly" flag
+   was a **FALSE POSITIVE** — it used the GRCh37 chr13 limit (~50.8 Mb).
+   Per-chromosome verification shows **every** chromosome's max End fits
+   inside its GRCh38 length while *exceeding* the GRCh37 length on the
+   discriminative chromosomes: chr13 114.34M (< GRCh38 114.36M; > GRCh37
+   50.82M), chr17 83.24M (< 83.26M; > 75.71M), chr22 50.80M (< 50.82M; >
+   49.03M), chrX 156.00M (< 156.35M; > 153.99M). **The assembly is
+   unambiguously GRCh38**, so the fixed GRCh38 `ONCOGENES` list
+   (EGFR chr7:55.26M, MYC chr8:128.58M, CDK4 chr12:34.02M, CCND1
+   chr11:4.99M, ERBB2 chr17:41.21M, AURKA chr10:47.36M) is a valid
+   **same-assembly raw overlap — no liftover required.** Remaining honest
+   limit (kept): oncogene-hit counts are a DNA-level amplification **proxy**
+   (copy number × segment overlap), not validated oncogene amplification
+   (no RNA confirmation, no FISH/long-read label).
+   **CN column scale, now verified:** a raw 7-column re-read of the
+   ascat2/ascat3 files confirms `Copy_Number == Major_Copy_Number +
+   Minor_Copy_Number` on essentially all allelic rows (41,036/41,036 on a
+   200-file spot check), i.e. integer total copy number, not a log2 ratio.
 3. **Do not claim real ecDNA detection without independently sourced
    labels** (user §4) — already honored (`is_ecdna=None`). Finish P08 as a
    reproducible **"real-data feature extraction + labeled-data access
    gap"** project with a **precise data-access protocol** for future
-   validation (which FISH/long-read label source, which sample, which
-   liftover, which classifier).
+   validation (which FISH/long-read label source, which samples, which
+   classifier). The protocol now records that coordinates are GRCh38, so
+   no liftover step is required for the existing ONCOGENES list.
 4. Keep real feature-extraction separate from synthetic classifier
    performance (report does this; keep it).
 
 ### F. Missing artifacts
-- A sample-level deduplicated summary (distinct samples with ≥1 amplicon,
-  per-sample CN-entropy) alongside the file-level one. A documented
-  GRCh37 reference list or liftover before any oncogene-hit number is
-  reused. The precise FISH/long-read label data-access protocol. A
-  data-quality note for the chr13 > 52M coordinates.
+- ✅ A sample-level deduplicated summary (distinct samples with ≥1 amplicon,
+  per-sample CN-entropy) alongside the file-level one — done
+  (`run_real_seg_sample.py` → `results/real_seg_sample_summary.json`).
+- ✅ Assembly question resolved from the data (GRCh38); the oncogene-hit
+  numbers are valid same-assembly overlaps and need no GRCh37 reference
+  list or liftover.
+- ✅ CN column scale verified (Copy_Number = Major+Minor on allelic rows).
+- The precise FISH/long-read label data-access protocol (written into the
+  new JSON's `future_label_protocol`). The original
+  `real_seg_summary.json`'s chr13 ">52M impossible" data-quality note is
+  superseded — the new sample-level JSON states the GRCh38 inference.
 
 ---
 
@@ -361,10 +371,13 @@ disk and gitignored.
    or explicit conditional claims); add FDR-adjusted regulator p-values +
    effect sizes; state the 46-line join gap and ENSG (unmapped) marker
    status; keep cross-section framing; polish the flagship report.
-3. **P08 correctness.** Sample-level dedup of the real-data aggregates;
-   GRCh37 reference list / liftover note before re-citing oncogene hits;
-   chr13 >52M data-quality flag; write the precise FISH/long-read
-   data-access protocol; keep real vs synthetic separated.
+3. **P08 correctness.** Sample-level dedup of the real-data aggregates
+   (done — `run_real_seg_sample.py`); assembly inferred from the data as
+   GRCh38 (done — oncogene reference list is same-assembly, no liftover);
+   chr13 ">52M" flag retracted as a false positive (see post-hoc
+   correction below); CN column scale verified (Copy_Number = Major+
+   Minor); write the precise FISH/long-read data-access protocol; keep
+   real vs synthetic separated.
 4. **P13 finalization.** Reframe headline to OOD-detection /
    failure-predictability pilot; add the explicit "why not scaled" note;
    keep backend distinction; confirm AUROC/CI regenerative.
@@ -375,3 +388,42 @@ disk and gitignored.
 
 Each phase commits on its own; nothing is pushed without the concise
 summary + intended commit message shown first.
+
+---
+
+## Correction log (auditor's own errors found during execution)
+
+Recorded here so the audit file stays honest about its own accuracy:
+
+1. **P08 "chr13 End > 52 Mb is impossible" — retracted (false positive).**
+   The original flag compared the data against the GRCh37 chr13 limit
+   (~50.8 Mb). Per-chromosome verification of the actual files shows
+   every chromosome's max End fits its GRCh38 length and exceeds its
+   GRCh37 length on the discriminative chromosomes (chr13 114.34M <
+   GRCh38 114.36M; chr17 83.24M < 83.26M; chr22 50.80M < 50.82M; chrX
+   156.00M < 156.35M). The data are GRCh38. Consequently: the GRCh38
+   ONCOGENES list is a valid same-assembly reference, and
+   `run_real_seg_sample.py` now reports `out_of_grch38_chrom_ranges`
+   instead of the old chr13 flag.
+2. **P08 "1,711 samples have exactly one file" — corrected to 171**
+   (113 wgs-only + 41 ascat2-only + 17 ascat3-only; 171 + 2×1,043 =
+   2,257 files).
+3. **P10 censoring, now row-specific:** the NP24 `Doses (uM)` column is a
+   per-row dose *list*; its last element (the assay ceiling, 8.0 µM for
+   11,668/11,670 rows) is the correct censor threshold per row. Overall
+   censored fraction among the 458 joined lines: 0.551. The censored
+   runner flags a row censored iff `IC50 == row's own ceiling` (identical
+   to `IC50 == 8.0` in practice here).
+4. **P15 from-scratch LOAFO result is now on disk:** pooled AUROC
+   **0.8819 [0.8791, 0.8847]** (45/52 families; 7 single-class test folds
+   recorded as skipped), vs the pre-trained MHCflurry cross-family
+   0.9871. Per-family AUCs range 0.570–0.999 with per-fold bootstrap
+   CIs; prevalence ranges 0.045–1.0 (pooled 0.2995). The gap
+   (0.987 → 0.882) is the quantified value of the pre-trained model's
+   family exposure — exactly what reframing item E.1 predicted.
+5. **P10 censor-aware result is now on disk:** 46 of 120 (compound,
+   state) Mann-Whitney contrasts survive BH-FDR < 0.05; the original
+   "PD-0325901 spread 1.798" headline was ceiling-dominated
+   (median pinned at log10 8.0 = 0.903 for states 0–3). Censor-aware
+   per-state medians (uncensored only): S0 −0.33, S1 +0.09, S2 −0.62,
+   S3 −1.13, S4 −1.32.

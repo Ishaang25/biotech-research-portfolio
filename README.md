@@ -13,16 +13,28 @@ generated from computed artifacts, and an honest report.
 | `MASTER_PLAN.md` | Phase A–E progress checklist (the live status board) |
 | `REPORT_milestone1.md` | Honest milestone-1 report: what ran, what failed, what's next |
 | `REPORT_phaseB.md` | 4-flagship Phase B status + cross-cutting integrity notes |
+| `REPORT_master_overview.md` | Consolidated overview of all 20 projects (post-unblock claims) |
+| `WORK_COMPLETION_AUDIT.md` | Audit-first record: verified vs synthetic vs inferred vs blocked; correction log |
 | `DATASET_REGISTER.md` | Every dataset, with verified accessibility (incl. the IEDB/GDC 403/controlled-access findings) |
 | `LAB_MAPPING.md` | Professor/lab directory for the protein-AI cluster |
 | `project_01/` … `project_20/` | One directory per project (two-digit names, consistent) |
 
 ## The four flagships
 
-- **P13** — protein-language-model failure analysis (real ESM-2 650M embeddings)
-- **P15** — pMHC / HLA generalisation (leave-one-allele-family-out benchmark)
-- **P10** — cancer cell-state transitions (real CCLE expression + RPPA)
-- **P08** — ecDNA amplicon detection (pipeline built; real data blocked, documented)
+- **P13** — protein-language-model failure analysis (real ESM-2 650M
+  embeddings on 125 UniProt sequences; OOD-detection AUC 0.817,
+  failure-predictability AUROC 0.875; "why not scaled" limits stated)
+- **P15** — pMHC / HLA generalisation (MHCflurry cross-family evaluation
+  of the pre-trained model on 71,510 real HLA eluted-ligand rows, pooled
+  AUROC 0.9871; leakage-controlled from-scratch LOAFO, pooled AUROC
+  0.8819 [0.8791, 0.8847])
+- **P10** — cancer cell-state landscape (real CCLE expression + RPPA;
+  matched cross-sectional drug-response join, censor-aware BH-FDR; NOT a
+  longitudinal transition, stated in every artifact)
+- **P08** — ecDNA amplicon feature extraction (2,257 real TCGA-BRCA
+  ASCAT `.seg` files; 1,214 samples, GRCh38 resolved from the data; no
+  FISH labels -> no real-data labeled AUROC claimed; data-access protocol
+  documented)
 
 Each lives in `project_XX/` with `novelty_audit.md`, `scoring.md`, `src/`,
 `tests/`, `report/`, and `results/` (where the computed artifacts are).

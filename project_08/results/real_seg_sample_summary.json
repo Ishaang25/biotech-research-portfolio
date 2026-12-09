@@ -1,0 +1,129 @@
+{
+  "source": "user-supplied TCGA-BRCA GDC ASCAT .seg, integer copy-number schema",
+  "n_files": 2257,
+  "n_distinct_samples": 1214,
+  "samples_with_two_files": 1043,
+  "note_samples_vs_files": "1,043 samples ship as an ascat2+ascat3 allelic-specific pair; iterating per file double-counts them. SAMPLE-level figures below are the ones to quote; file-level figures are kept for audit, not headline.",
+  "sample_level": {
+    "n_samples": 1214,
+    "samples_with_amplicon": 1188,
+    "total_candidate_amplicons": 138420,
+    "amplicon_call": "copy_number>=4 AND size>=100000 bp, de-duplicated (chrom,start,end,cn) within a sample",
+    "amplicon_mean_copy_number": {
+      "mean": 6.564528247363098,
+      "median": 5.0,
+      "p90": 11.0
+    },
+    "sample_cn_entropy_bits": {
+      "mean": 1.5510129370259509,
+      "median": 1.579424817618913,
+      "p90": 2.4221289142004503
+    },
+    "oncogene_reference_overlap": {
+      "EGFR": 794,
+      "MYC": 1232,
+      "CDK4": 787,
+      "CCND1": 482,
+      "ERBB2": 594,
+      "AURKA": 606
+    }
+  },
+  "file_level": {
+    "n_files": 2257,
+    "files_with_amplicon": 2127,
+    "total_candidate_amplicons": 140865,
+    "amplicon_mean_copy_number": {
+      "mean": 6.56500195222376,
+      "median": 5.0,
+      "p90": 11.0
+    },
+    "file_cn_entropy_bits": {
+      "mean": 1.508745948632829,
+      "median": 1.517204227042343
+    },
+    "oncogene_reference_overlap": {
+      "EGFR": 818,
+      "MYC": 1258,
+      "CDK4": 808,
+      "CCND1": 482,
+      "ERBB2": 597,
+      "AURKA": 606
+    }
+  },
+  "data_quality_flags": {
+    "cn_column_scale": "Copy_Number verified as integer TOTAL copy number: 342778 / 342778 allelic-specific segment rows satisfy Copy_Number == Major_Copy_Number + Minor_Copy_Number (raw 7-column re-read of the ascat2/ascat3 files). Amplicon 'mean copy number' stats are on the integer-CN axis; log2-CN is stored separately as a feature, not the axis of these stats.",
+    "out_of_grch38_chrom_ranges": 0,
+    "coordinate_note": "per-chromosome max End was checked against GRCh38 chromosome lengths; 0 segments exceed their chromosome's range (0 = every coordinate in-bounds)."
+  },
+  "assembly_inference": {
+    "observed_max_end_by_chrom": {
+      "1": 248945703,
+      "2": 242183243,
+      "3": 198181744,
+      "4": 190122722,
+      "5": 181363900,
+      "6": 170741917,
+      "7": 159334386,
+      "8": 145078402,
+      "9": 138256233,
+      "10": 133787009,
+      "11": 135076424,
+      "12": 133264676,
+      "13": 114343123,
+      "14": 106880670,
+      "15": 101980591,
+      "16": 90226358,
+      "17": 83237603,
+      "18": 80259190,
+      "19": 58607412,
+      "20": 64331516,
+      "21": 46699722,
+      "22": 50802392,
+      "X": 156004181,
+      "Y": 56872112
+    },
+    "grch38_chrom_lengths": {
+      "1": 248956427,
+      "2": 242193529,
+      "3": 198295559,
+      "4": 190214555,
+      "5": 181538259,
+      "6": 170805677,
+      "7": 159345973,
+      "8": 145139625,
+      "9": 138383890,
+      "10": 133797422,
+      "11": 135086622,
+      "12": 133275309,
+      "13": 114364328,
+      "14": 107043726,
+      "15": 101990417,
+      "16": 90338345,
+      "17": 83257441,
+      "18": 80373285,
+      "19": 58617616,
+      "20": 64443171,
+      "21": 46713685,
+      "22": 50818468,
+      "X": 156348580,
+      "Y": 57227415
+    },
+    "inference": "every chromosome's observed max End fits within its GRCh38 length, and for the discriminative chromosomes (chr13 114.34M, chr17 83.24M, chr22 50.80M, chrX 156.00M) exceeds the corresponding GRCh37 length (50.82M / 75.71M / 49.03M / 153.99M). The segment coordinates are therefore GRCh38, confirmed from the data itself.",
+    "oncogene_reference_assembly": "GRCh38, same as the data -- raw same-assembly overlap with the ONCOGENES list is valid; no liftover required for the list as coded."
+  },
+  "oncogene_mapping_caveat": "ONCOGENES is a fixed GRCh38 reference list and the data's assembly is confirmed GRCh38, so the oncogene-hit counts are a valid raw same-assembly overlap. They remain a DNA-level amplification PROXY (copy number x segment overlap): NOT a validated oncogene amplification (no RNA-level confirmation, no FISH/long-read label).",
+  "label_status": "is_ecdna=None for ALL real-data amplicons (no FISH/long-read labels available); real-data labeled AUROC NOT claimed",
+  "future_label_protocol": [
+    "Source: FISH- or long-read (HiFi) ecDNA-validated label set for the same TCGA-BRCA aliquots, or a published ecDNA atlas with per-sample circular-amplicon calls used as labels.",
+    "Assembly: coordinates are GRCh38 (see assembly_inference); the ONCOGENES reference list is already GRCh38, so no liftover is needed for future label mapping on these files.",
+    "Features: recompute amplicon features with the same cn_threshold/min_size constants on the labeled set before training.",
+    "Classifier: fit the ecDNA classifier on the labels, report a labeled AUROC with the same features, seed, and cross-validated split as the synthetic baseline; only then compare to the synthetic AUROC 0.993."
+  ],
+  "synthetic_labeled_reference": {
+    "auroc": 0.9930555555555555,
+    "accuracy": 0.9583333333333334,
+    "f1": 0.9565217391304348,
+    "n": 120,
+    "note": "pipeline-sanity only; NOT a real-data result"
+  }
+}

@@ -66,11 +66,17 @@ supplied.
 ```
 python scripts/run_ccle_landscape.py   # -> results/ccle_landscape/
    (expressions + RPPA already on disk; no network needed)
-python -m pytest tests/ -q             # synthetic transition tests
+python scripts/run_matched_response.py            # -> results/matched_response/
+python scripts/run_matched_response_censored.py    # censor-aware, FDR + effect sizes
+python scripts/run_state_validation.py            # -> results/ccle_landscape/state_validation.{json,md}
+python -m pytest tests/ -q             # synthetic transition tests + all P10 tests
 ```
 
 Artifacts: `results/ccle_landscape/{regulator_state_scores.csv,
-top_marker_genes.csv, landscape_summary.json, figures/}`.
+top_marker_genes.csv, landscape_summary.json, cellline_states.csv,
+state_validation.json, state_validation.md, figures/}` and
+`results/matched_response/{response_state_summary.json,
+response_state_censored.json, drug_sensitivity_by_state.csv}`.
 
 ## Not yet done
 
@@ -82,7 +88,11 @@ top_marker_genes.csv, landscape_summary.json, figures/}`.
       (see the "State-choice validation + bootstrap uncertainty" section below)
 - [x] Cross-validate the 5-state choice (silhouette / gap statistic)
       (see the "State-choice validation + bootstrap uncertainty" section below)
-- [ ] Full marker-gene symbol mapping (top markers currently ENSG ids)
+- [ ] Full marker-gene symbol mapping (top markers currently ENSG ids) --
+      **still open; left honestly open because no mapping source is on disk**:
+      the expression artifacts are ENSG-keyed and the only omics files
+      downloaded (DepMap GNF/TPM) are expression, not a GTF/gene-symbol
+      reference, so symbols cannot be derived without external access.
 
 ## Matched treatment-side pairing (added 2026-07-16, UNBLOCKED)
 
@@ -125,6 +135,53 @@ Results (headlines from the artifact):
   `data/`) remains on disk as a cross-catalog baseline-expression
   alternative; it was not needed for this pairing because the CCLE
   drug files share the landscape's catalog directly.
+
+## Censor-aware matched-response analysis (added 2026-12-09, audit-driven)
+
+Executed by `scripts/run_matched_response_censored.py`; artifacts:
+`results/matched_response/response_state_censored.json` and
+`results/ccle_landscape/cellline_states.csv` (recomputed, seed=42, 890 lines,
+identical to the landscape config).
+
+**Identifier matching + duplicates.** The join is on the cell-line name
+prefix, validated before scoring: 458 of 504 screened lines join to the
+landscape; 46 lines are unmatched (absent from the catalog or renamed);
+**0 duplicate** compound x line x dose rows after join (checked both raw and
+post-join). The persisted state labels are recomputed from the same
+deterministic KMeans config, so the join keys are auditable.
+
+**Drug-unit transform + censor handling.** All IC50s are log10(µM). The
+dose-response files carry a per-row dose vector (`Doses (uM)`); a response is
+right-censored when the recorded IC50 equals the row's own ceiling (the last
+dose tested). 5,842 of 10,605 rows (0.551) are censored, so any median
+computed over all rows is dominated by the 8.0 µM ceiling -- the original
+"PD-0325901 spread 1.798" headline is ceiling-dominated and is
+**superseded** by the censor-aware numbers below. GNF ">20" string codes are
+excluded from the NP24 analysis (secondary concordance source only, as
+above).
+
+**Censor-aware result.** Mann-Whitney one-vs-rest on *uncensored* IC50s per
+compound x state, Benjamini-Hochberg FDR, with rank-biserial effect sizes:
+
+- 120 compound x state contrasts tested; **14 skipped** ("too few
+  uncensored values" -- 1-4 uncensored in that state, listed in the JSON),
+  so FDR was applied to the 106 valid contrasts; **46 of 106 valid
+  contrasts are FDR-significant** (q <= 0.05).
+- PD-0325901 uncensored state medians: S0 -0.33, S1 +0.09, S2 -0.62, S3
+  -1.13, S4 -1.32 (log10 µM) -- state 4 is the most sensitive, state 1 the
+  least, with the gradient now measured on actual responses rather than
+  censored plateaus. Censor-corrected spread (S4 vs S1) is 1.41 log10 µM,
+  versus the ceiling-dominated 1.80 spread of the all-rows computation;
+  states 0-3 all had all-rows medians pinned at 0.903 (log10 8.0 µM
+  ceiling) while their uncensored medians differ by up to 0.99.
+
+The framing is unchanged and stated in the artifact: this is a **matched
+cross-sectional cell-line state x sensitivity** association, not a
+longitudinal pre/post-treatment transition.
+
+**Multiple-testing + effect sizes.** Both are now attached to every
+contrast in the JSON (BH-FDR q-value + rank-biserial); no uncorrected p
+values are reported as headline results.
 
 ## State-choice validation + bootstrap uncertainty (added 2026-07-16)
 

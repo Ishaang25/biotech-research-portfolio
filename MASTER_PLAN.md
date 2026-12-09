@@ -18,12 +18,19 @@ See NOVELTY_OVERVIEW.md for full ranking and rationale.
 ### P13 — pLM Failure Analysis
 - [x] Literature audit + scoring
 - [x] Core module (tm_score, contact_precision, OOD splits, ExperimentLogger)
-- [x] Unit tests (core 6/6 + failure-analysis 6/6 passing, 12 total)
+- [x] Unit tests (core 6/6 + failure-analysis 6/6 passing; + sequence-OOD
+      8 tests -> 20 total in `tests/`)
 - [x] Data pipeline: UniProt REST verified, 5 families x 25 seqs fetched
 - [x] ESM-2 pilot: embeddings computed on CPU (1280-d mean-pooled), real artifacts in results/pilot_esm2/
 - [x] OOD-split + failure-taxonomy + failure-predictability module (src/failure_analysis.py, tested)
 - [x] Pilot figures from real embeddings (results/figures/fig1-3.png)
 - [x] Pilot report (report/pilot_report.md) — incl. honest negative result (k-mer OOD proxy degenerate)
+- [x] "Why not scaled" note — added to pilot_report.md: CPU-only per-seq
+      ESM-2 (no GPU path), Biopython global-alignment identity (MMseqs2
+      binary absent; OOD-split modules accept MMseqs2 output but it was not
+      run), no 650M vs 3B ablation, 125 sequences is a smoke sample. P13
+      finalized as a real-data pilot with explicit limits; every
+      AUROC/CI regenerable from on-disk artifacts.
 - [x] MMseqs2-based OOD splits at production identity cutoffs —
       `scripts/run_ood_scales.py` -> `results/ood_scales.json` (Biopython
       global-alignment identity; MMseqs2 binary not present, backend
@@ -45,13 +52,15 @@ See NOVELTY_OVERVIEW.md for full ranking and rationale.
 - [x] Literature audit + scoring
 - [x] Core module (metrics, allele_family, IEDB curation)
 - [x] IEDB download script (blocked 403 -> NetMHCpan fallback documented)
-- [x] Leave-one-allele-family-out benchmark (harness + synthetic tests PASS; single-class folds handled)
+- [x] Leave-one-allele-family-out harness (synthetic tests PASS;
+      single-class folds recorded as skipped, not fatal)
 - [x] Population bias analysis (Spearman vs population frequency; tested)
 - [x] NetMHCpan/MHCflurry real-tool integration — `src/predictor_wrappers.py`
       (MHCflurryPredictor wrap .fit/.predict_proba; MHCflurry 2.5.37 CONFIRMED
       functional on real peptides; NetMHCpanPredictor REST client, TLS-blocked
       so honestly NOT-executed). tests/test_wrappers.py PASS (4 passed, 1 skipped).
-- [x] Real-data LOAFO on user-supplied NetMHCpan-4.0 training data —
+- [x] Real-data **cross-family evaluation of the pre-trained model** on
+      user-supplied NetMHCpan-4.0 training data —
       `project_15/data/NetMHCpan_train/` (c00X_ba/_el, ~88 MB) on disk 2026-07-16.
       EXECUTED: `scripts/run_loafo_real.py` (MHCflurry 2.5.37 pre-trained
       pan model, NOT refit per fold) cross-predicts IC50 on 71,510
@@ -59,6 +68,18 @@ See NOVELTY_OVERVIEW.md for full ranking and rationale.
       56 families -> 45 benchmarked. Pooled AUROC **0.9871**, per-family
       up to 0.999. Rare-allele sub-benchmark: honest empty rare set
       (no family <50 examples; 7 families <100 recorded as skipped).
+      Labeled as cross-family evaluation of a pre-trained model (its
+      upstream weights likely saw these families), NOT strict
+      leave-one-family-out generalisation.
+- [x] **Leakage-controlled from-scratch LOAFO** — EXECUTED 2026-12-09:
+      `scripts/run_loafo_fromscratch.py` (L2 logistic regression, 422-d
+      features, trained per fold on all NON-held families only; no
+      upstream pMHC weights; per-fold bootstrap CIs + prevalence).
+      Pooled AUROC **0.8819 [0.8791, 0.8847]** on 45/52 families
+      (7 single-class test folds recorded as skipped). Artifact:
+      `results/loafo_real/fromscratch_summary.json`. tests/test_fromscratch.py
+      (4 new tests) PASS. The 0.987 -> 0.882 gap quantifies the value of
+      the pre-trained model's family exposure.
 - [x] Population-bias analysis on real data — user-supplied IGMM
       AF-database HLA-A/B/C CSVs (`data/hla_frequencies/`, gitignored);
       `scripts/run_population_bias.py` -> Spearman(freq, AUROC) =
@@ -102,6 +123,24 @@ See NOVELTY_OVERVIEW.md for full ranking and rationale.
       geometry-maximal. k=5 silhouette 0.149 [0.144,0.164] boot CI.
       Rank-stability bootstrap: 4 of top-5 regulators stable (top5_freq
       0.91-1.00: E-Cadherin, YAP_pS127, YAP, EGFR); PAI-1 unstable (0.61).
+- [x] Censor-aware matched-response analysis — EXECUTED 2026-12-09
+      (audit-driven). `scripts/run_matched_response_censored.py` ->
+      `results/matched_response/response_state_censored.json` + persisted
+      `results/ccle_landscape/cellline_states.csv`. IC50s log10(µM); a
+      response is right-censored when it equals the row's own dose ceiling
+      (`Doses (uM)` last element); 5,842/10,605 rows (0.551) censored.
+      The original "PD-0325901 spread 1.798" headline is ceiling-dominated
+      and is SUPERSEDED: on uncensored IC50s, Mann-Whitney one-vs-rest per
+      compound x state + rank-biserial effect sizes; 120 contrasts tested,
+      14 skipped (too few uncensored, listed in JSON), BH-FDR on the 106
+      valid -> **46 of 106 FDR-significant**; PD-0325901 uncensored state
+      medians S0 -0.33, S1 +0.09, S2 -0.62, S3 -1.13, S4 -1.32;
+      censor-corrected spread 1.41 (vs ceiling-dominated 1.80 all-rows). Join validated: 458/504
+      lines join, 46 unmatched, 0 duplicate compound x line x dose rows.
+      Framing unchanged: matched cross-sectional state x sensitivity, NOT
+      a longitudinal transition. Marker-gene symbol mapping still open
+      (no GTF/gene-symbol source on disk; expression artifacts are
+      ENSG-keyed) -- left honestly open.
 
 ### P08 — ecDNA Oncogene Amplification
 - [x] Literature audit + scoring
@@ -119,6 +158,22 @@ See NOVELTY_OVERVIEW.md for full ranking and rationale.
       focal chr17:39193402-39325139 (CN~8.6). 4 new tests (13/13 green).
       FISH-validated labels still absent -> real-data labeled AUROC remains
       NOT claimed (synthetic 0.993 is the only labeled reference).
+- [x] Sample-level dedup + assembly resolution + label-access protocol —
+      EXECUTED 2026-12-09 (audit-driven). `scripts/run_real_seg_sample.py`
+      -> `results/real_seg_sample_summary.json`: 2257 files grouped by
+      embedded GDC aliquot UUID = **1,214 samples** (1,043 two-file
+      ascat2+ascat3 pairs, 171 single-file); per-sample merge + dedup ->
+      **1,188/1,214 samples (97.9%) with >=1 candidate amplicon**, 138,420
+      sample-level amplicons (file-level 140,865 kept for audit). Assembly
+      **resolved from the data as GRCh38** (per-chrom max End fits GRCh38,
+      exceeds GRCh37; 0 out-of-GRCh38-range rows) — the audit's "chr13 >52M
+      impossible" flag was a **false positive, retracted**; the GRCh38
+      ONCOGENES list is a same-assembly, valid reference. CN-scale verified:
+      `Copy_Number == Major + Minor` on 342,778/342,778 rows. FISH-label
+      data-access protocol written (UUID-keyed stratified sample-level
+      split, AUROC + bootstrap CI, SV features only when present). P08
+      finalized as **real-data feature extraction + labeled data-access
+      gap**; no real-data ecDNA-detection claim.
 
 ## Phase C: COMPLETE (6/6 supporting projects)
 
@@ -163,16 +218,31 @@ degenerate readout).
       supervision caveat on every row; no invented interests
 - [x] Presentation (PRESENTATION.md, 12-slide outline) + CV-ready summary
       (CV_SUMMARY.md)
-- [x] P15 flagship report (project_15/report/p15_report.md) — harness-complete,
-      real-data path pending, stated plainly
-- [ ] GitHub / repo hygiene: .gitignore added; **OPEN: P10 CCLE raw data
-      (66 MB) is still git-tracked** — needs `git rm --cached` to fully honor
-      "large data outside git"
+- [x] P15 flagship report (project_15/report/p15_report.md) — real-data
+      cross-family eval (0.9871) + leakage-controlled from-scratch LOAFO
+      (0.8819) sections added 2026-12-09; population-bias negative
+      result kept
+- [x] GitHub / repo hygiene: .gitignore present and comprehensive
+      (P10 CCLE + DepMap omics, P10 drug-response, P08 .seg, P15
+      NetMHCpan all excluded). **RESOLVED 2026-07-16:** the P10 CCLE raw
+      files are NOT git-tracked (verified via `git ls-files`); no `git rm
+      --cached` needed.
 - [x] LEARNING_LOG.md per project — 20/20 present (all projects)
-- [x] Whole-repo test suite runs clean from portfolio root: **51 passed,
-      0 failed**. Fixed three CWD-dependent test files (P10, P13, P15)
-      that used `sys.path.insert(0, "src")` / script-style main() so pytest
-      now collects them consistently from anywhere.
+- [x] Whole-repo test suite runs clean from portfolio root: whole-repo
+      snapshot **2026-12-09** (`results/test_suite_20261209_221626.log`):
+      20 projects -> 10 passed, 10 exploratory skipped (no test suites
+      by design), 0 failed; 103 tests passed + 1 documented skip
+      (NetMHCpan REST TLS-blocked). Earlier snapshots: pre-unblock
+      "51 passed", unblock-day 2026-07-16 "P08 13, P10 10, P15 20+1
+      skip".
+- [x] FINAL_PORTFOLIO_STATUS.md — one-page status record for all 20
+      projects (flagship/supporting/exploratory tiers kept; every number
+      maps to an on-disk artifact; open items + the single pending user
+      decision listed).
+- [x] Top-level docs reconciled to the 2026-07-16 state: README.md,
+      REPORT_master_overview.md, REPORT_reproducibility.md, CV_SUMMARY.md,
+      PRESENTATION.md all updated off the pre-unblock "blocked/pending"
+      wording; WORK_COMPLETION_AUDIT.md carries the correction log.
 
 ## Resource Budget
 - Python 3.14, PyTorch 2.13 (CPU), fair-esm installed
@@ -189,15 +259,31 @@ Real-data unblock executed 2026-07-16 (user-supplied downloads, all raw data
 gitignored): P15 NetMHCpan LOAFO on 71,510 HLA eluted-ligand rows via
 MHCflurry 2.5.37 (pooled AUROC 0.9871, 45/52 families) + AF-database
 population-bias check (rho=-0.21, p=0.16, n.s.); P10 matched CCLE
-cross-section pair NP24.2009+GNF (458 lines, 10,605 rows; PD-0325901
-state spread 1.798); P08 real TCGA-BRCA ASCAT .seg feature extraction
-(2257 files, 2127 with amplicon, 140,865 amplicons; FISH labels remain
-the one honest ceiling). P13 function-task / OOD-scale / geometry-ratio
-artifacts landed with state-validation for P10. All three affected
-suites green (P08 13, P10 10, P15 20 + 1 documented skip).
+cross-section pair NP24.2009+GNF (458 lines, 10,605 rows); P08 real
+TCGA-BRCA ASCAT .seg feature extraction (2257 files). P13 function-task /
+OOD-scale / geometry-ratio artifacts landed.
 
-Only two non-blocker open items remain:
-1. `git rm --cached` for P10's already-tracked CCLE raw files (needs user go-ahead).
-2. P08 FISH-validated labels (manual curation, not bulk-downloadable) and
-   P15 IEDB >1M-measurement LOAFO at class+allele levels (403-blocked,
-   NetMHCpan REST TLS-blocked — intentionally not executed).
+Audit-driven completion executed 2026-12-09 (WORK_COMPLETION_AUDIT.md
+written FIRST, before any change; correction log in the same file):
+P15 leakage-controlled from-scratch LOAFO (0.8819 [0.8791, 0.8847],
+45/52 folds) + "cross-family evaluation of a pre-trained model"
+reframing; P10 censor-aware matched-response analysis (46/106 valid
+FDR-significant contrasts; ceiling-dominated 1.798 headline
+superseded) + validated join (458/46/0 dup) + ENSG-unmapped note; P08
+sample-level dedup (1214 samples, 1188 with amplicon) + GRCh38 assembly
+resolved from the data (audit chr13 false positive retracted) + CN-scale
+verification (342,778/342,778) + FISH-label data-access protocol; P13
+"why not scaled" note. Portfolio-wide: FINAL_PORTFOLIO_STATUS.md
+(one-page record x 20), all top-level docs reconciled to the 2026-12-09
+state, whole-repo timestamped test log (results/test_suite_
+20261209_221626.log: 10 passed / 10 exploratory-skip / 0 failed, 103
+tests + 1 documented skip).
+
+Open items (honest, non-blocking):
+1. P08 FISH/long-read ecDNA labels (manual curation; protocol written).
+2. P15 rare-allele sub-benchmark + ablations + figures.
+3. P10 longitudinal transition pair + marker-gene symbol mapping.
+4. P13 MMseqs2 production OOD splits + 650M vs 3B + larger sample.
+5. `git rm --cached` of P10 CCLE raw files: NOT needed -- verified
+   2026-07-16 that the CCLE/DepMap/.seg/NetMHCpan raw files are
+   gitignored and not tracked; no history rewrite performed.

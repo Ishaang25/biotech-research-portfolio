@@ -56,6 +56,8 @@ a pipeline-sanity check, **not** evidence the detector works on real ecDNA.
 ```
 python src/ecdna_pipeline.py        # GDC attempt (logged) + synthetic baseline
 python scripts/make_p08_figures.py  # results/cc08_figs/
+python scripts/run_real_seg.py      # -> results/real_seg_summary.json (file-level)
+python scripts/run_real_seg_sample.py  # -> results/real_seg_sample_summary.json (sample-level)
 ```
 
 ## Not yet done / next
@@ -134,3 +136,47 @@ labeled AUROC is claimed.** The synthetic-baseline AUROC 0.993 remains the only
 labeled result; the real-data result is feature extraction (CN distribution,
 focal amplicon calls, oncogene amplification counts, sample-level CN entropy),
 which is the correct and only defensible outcome without FISH labels.
+
+## Sample-level dedup, assembly resolution + label-access protocol (audit-driven, 2026-12-09)
+
+Executed by `scripts/run_real_seg_sample.py`; artifact:
+`results/real_seg_sample_summary.json`. The file-level aggregates above are
+**kept for audit**; the sample-level numbers below supersede them as the
+primary read.
+
+**File-vs-sample dedup.** Each `.seg` file embeds a GDC aliquot UUID in its
+filename. Grouping by that UUID: 2257 files = **1,214 samples** (1,043
+samples appear as an ascat2 + ascat3 two-file pair, 171 as a single file).
+Per-sample merge + dedup: **1,188 of 1,214 samples (97.9%) carry at least one
+candidate amplicon (CN>=4 & size>=100 kb)**; 138,420 sample-level amplicons
+total (vs. 140,865 file-level, the difference being the pair-merge).
+
+**Assembly resolved from the data (GRCh38).** The audit had flagged
+"chr13 segment ends > 52M" as impossible under GRCh37; that flag was a
+**false positive and is retracted**: a per-chromosome probe shows every
+chromosome's max End fits the GRCh38 reference (e.g. chr13 114.34M <
+GRCh38's 114.36M; all out-of-GRCh38-range rows = 0) while exceeding GRCh37.
+The data are GRCh38, so the fixed GRCh38 ONCOGENES coordinate list is a
+**same-assembly, valid** reference -- the oncogene-hit counts above stand as
+assembly-consistent, not as a cross-assembly approximation.
+
+**CN-scale verified.** Re-reading the raw 7-column files: `Copy_Number`
+== `Major_Copy_Number` + `Minor_Copy_Number` on **342,778 / 342,778**
+rows -- the CN axis is integer total copy number (major + minor allele
+counts), which is what the CN>=4 amplicon threshold operates on.
+
+**FISH-label data-access protocol (the one honest ceiling).** To move from
+feature extraction to a labeled real-data result:
+1. Labels: AmpliconClassifier / eDyNAmiC FISH-validated ecDNA calls, or
+   manual FISH curation of a TCGA-BRCA subset (sample-level, keyed on
+   GDC case/aliquot UUIDs so they join the sample-level summary).
+2. Access: GDC filtered/open-only file queries 500 from this environment and
+   the segment files are controlled-access; the open path that worked is
+   direct download (as for this dataset).
+3. Eval: stratified sample-level (not file-level) split keyed on the UUID,
+   AUROC + 95% bootstrap CI, with the same CN>=4 / size>=100 kb call
+   documented; structural features (BFB, circularity) only when real SV
+   data accompanies it.
+Until step 1 lands, P08 remains **real-data feature extraction + a labeled
+data-access gap**, stated in every report and summary; no real-data
+ecDNA-detection claim is made.

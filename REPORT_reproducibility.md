@@ -91,8 +91,8 @@ What is actually on disk and in git at HEAD:
 |---------|-----------|--------|--------|
 | P10 | YES, actually pulled | CCLE (Broad Institute, `data.broadinstitute.org/ccle/`, no auth): 1,019 expression profiles + 899 RPPA assays | On disk, committed |
 | P13 | YES, actually pulled | UniProt REST API (5 functional families x 25 reviewed human sequences, FASTA) | On disk, committed; fetchable via `scripts/fetch_data.py` |
-| P15 | No (synthetic harness) | IEDB intended; scripted download returns HTTP 403 (bot-blocked, documented in `DATASET_REGISTER.md` + `project_15/report/p15_report.md`); fallback = NetMHCpan-bundled epitope dataset (MIT-licensed) | Not executed; `scripts/download_iedb.py` exists but is "not runnable here" |
-| P08 | No (synthetic baseline) | GDC (TCGA copy-number) intended; GDC filtered `files` API returns 400/500 and access level is `controlled`; cBioPortal CNV endpoint 404; FISH-validated ecDNA labels are not bulk-downloadable (documented in `project_08/report/p08_report.md`) | Real-data pull BLOCKED; pipeline loader in place |
+| P15 | YES, actually pulled (2026-07-16) | NetMHCpan-4.0 eluted-ligand binary observed label (71,510 HLA rows, user-supplied, gitignored at `project_15/data/`) + AF-database HLA frequencies | MHCflurry 2.5.37 cross-family eval (pooled AUROC 0.9871) + leakage-controlled from-scratch LOAFO (pooled AUROC 0.8819 [0.8791, 0.8847]); IEDB 403 finding kept in `DATASET_REGISTER.md` |
+| P08 | YES, actually pulled (2026-07-16) | 2,257 real TCGA-BRCA GDC ASCAT 7-column `.seg` files (user-supplied, gitignored at `project_08/data/seg_files/`) | Real-data feature extraction only: 1,214 samples (UUID dedup), 1,188 with amplicon, GRCh38 assembly resolved from data, CN scale verified; **no FISH labels -> no real-data labeled AUROC claimed**; GDC-pull-blocked + FISH-label-access protocol documented in `project_08/report/p08_report.md` |
 | P11 | No | MegaScale (Harvard Dataverse), SKEMPI v2, ProteinGym listed in README/register; not yet ingested | Pending |
 | P12 | No | SAbDab / MITLL / AntibodyBench in register; not yet ingested; weights are a documented heuristic placeholder | Pending |
 | P14 | No | DUD-E, LIT-PCBA, CASF-2016, PDBbind in register; not yet ingested | Pending |
@@ -114,14 +114,14 @@ What is actually on disk and in git at HEAD:
 | P05 | Supporting | `project_05/requirements.txt` | `python -m pytest tests/ -q` (8 tests) | none documented beyond tests | none (synthetic) | stdout | acquisition score depends on calibrated uncertainty |
 | P06 | Exploratory | root reqs | none documented | `python scripts/exp06_context_vulnerability.py` | none (synthetic) | stdout | synthetic context gate |
 | P07 | Exploratory | root reqs | none documented | `python scripts/exp07_escape_routes.py` | none (synthetic) | stdout | toy Markov landscape |
-| P08 | Flagship | root reqs (no own reqs file) | NO test files (the `tests/` dir is empty) | `python src/ecdna_pipeline.py` + `python scripts/make_p08_figures.py` (documented in `report/p08_report.md`) | synthetic baseline; real GDC pull blocked | `results/cc08_figs/fig1_feature_sep.png`; synthetic AUROC 0.993 (pipeline sanity, NOT a real-ecDNA claim) | GDC controlled-access + no bulk FISH labels |
+| P08 | Flagship | root reqs (no own reqs file) | `python -m pytest tests/ -q` (13 tests: `test_pipeline.py` + `test_real_seg.py`) | `python src/ecdna_pipeline.py` + `python scripts/make_p08_figures.py` + `python scripts/run_real_seg.py` + `python scripts/run_real_seg_sample.py` | REAL TCGA-BRCA GDC ASCAT .seg (user-supplied, gitignored) + synthetic baseline | `results/cc08_figs/fig1_feature_sep.png`; `results/real_seg_summary.json` (file-level, audit); `results/real_seg_sample_summary.json` (sample-level primary: 1,214 samples, 1,188 with amplicon, GRCh38, CN scale 342,778/342,778); synthetic AUROC 0.993 (pipeline sanity, NOT a real-ecDNA claim) | no FISH labels -> no real-data labeled AUROC; data-access protocol written |
 | P09 | Supporting | `project_09/requirements.txt` | `python -m pytest tests/ -q` (6 tests) | none documented beyond tests | none (synthetic, seed 0) | stdout (planted-relationship recovery R^2 ~0.975) | planted driver, not a spatial-omics result |
-| P10 | Flagship | root reqs (no own reqs file) | `python -m pytest tests/test_state_transitions.py -q` (synthetic) | `python scripts/run_ccle_landscape.py` | REAL CCLE (Broad, no-auth), on disk | `results/ccle_landscape/{regulator_state_scores.csv, top_marker_genes.csv, landscape_summary.json, figures/fig1_state_pca.png, fig2_regulator_heat.png}` | cross-section only; SOX10 proxy skipped (no RPPA assay); transition machinery not run on a real pair |
+| P10 | Flagship | root reqs (no own reqs file) | `python -m pytest tests/ -q` (10 tests) | `python scripts/run_ccle_landscape.py` + `python scripts/run_matched_response.py` + `python scripts/run_matched_response_censored.py` + `python scripts/run_state_validation.py` | REAL CCLE (Broad, no-auth) + CCLE NP24.2009 drug-response (user-supplied, gitignored), on disk | `results/ccle_landscape/{regulator_state_scores.csv, top_marker_genes.csv, landscape_summary.json, cellline_states.csv, state_validation.{json,md}, figures/}`; `results/matched_response/{response_state_summary.json, response_state_censored.json, drug_sensitivity_by_state.csv}` | matched cross-sectional state x sensitivity, NOT a longitudinal transition; censor-aware BH-FDR (46/106 valid contrasts) supersedes the ceiling-dominated all-rows headline; ENSG symbol mapping left open |
 | P11 | Supporting | `project_11/requirements.txt` | `python -m pytest tests/ -q` (7 tests) | none documented (pymoo absent; no run command given) | none yet (MegaScale/SKEMPI/ProteinGym pending) | `results/` tree exists but is empty (no artifacts committed) | pymoo not installed -- NSGA-II runner only test-fails gracefully; no real optimisation executed |
 | P12 | Supporting | `project_12/requirements.txt` | `python -m pytest tests/ -q` (5 tests) | none documented beyond tests | none (SAbDab pending) | `results/` tree exists but is empty | heuristic placeholder prior, not fitted to data |
-| P13 | Flagship | `project_13/requirements.txt` (adds fair-esm>=2.0; `environment.yml` is an alternative) | `python -m pytest tests/ -q` (12 tests: `test_core.py` + `test_failure_analysis.py`) | `python scripts/fetch_data.py` (optional, files committed) -> `python scripts/run_esm2_pilot.py` -> `python scripts/make_pilot_figures.py` | REAL UniProt FASTA (committed) + ESM-2 650M weights (~2.6 GB, cached by fair-esm on first run) | `results/pilot_esm2/` (mean-embedding .npy per family, ids, `pilot_summary.json`, `config.json`); `results/figures/fig{1,2,3}_*.png`; `results/esm2_pilot/experiment.log` | CPU-only ESM-2; 125-seq smoke sample; k-mer OOD proxy found degenerate (documented negative result) -> MMseqs2 path pending |
+| P13 | Flagship | `project_13/requirements.txt` (adds fair-esm>=2.0; `environment.yml` is an alternative) | `python -m pytest tests/ -q` (20 tests) | `python scripts/fetch_data.py` (optional, files committed) -> `python scripts/run_esm2_pilot.py` -> `python scripts/make_pilot_figures.py` -> `python scripts/run_ood_scales.py` -> `python scripts/run_function_task.py` | REAL UniProt FASTA (125 seqs, committed) + ESM-2 650M weights (~2.6 GB, cached by fair-esm on first run) | `results/pilot_esm2/`; `results/figures/fig{1,2,3}_*.png`; `results/ood_scales.json`; `results/function_task_summary.{json,md}`; `results/geometry_ratio_ci.json` | CPU-only per-seq ESM-2; 125-seq smoke sample; OOD splits use Biopython global-alignment identity (MMseqs2 binary absent, stated honestly); failure-predictability AUROC 0.875, OOD-detection AUC 0.817 [0.775-0.858] |
 | P14 | Supporting | `project_14/requirements.txt` | `python -m pytest tests/ -q` (4 tests) | none documented beyond tests | none (DUD-E/PDBbind pending) | `results/` tree exists but is empty | all synthetic; ECE bug (unweighted bins) found and fixed |
-| P15 | Flagship | `project_15/requirements.txt` | `python -m pytest tests/test_benchmark.py -q` (PASS, synthetic) | quick LOAFO on a toy table, inline snippet documented in `report/p15_report.md` section 7 | synthetic; IEDB blocked (403), NetMHCpan fallback not executed | `results/` tree exists but is empty; report only | no real predictor wrapped yet (.fit/.predict_proba pending); population-freq source not wired |
+| P15 | Flagship | `project_15/requirements.txt` | `python -m pytest tests/ -q` (24 pass + 1 documented skip) | `python scripts/run_loafo_real.py` + `python scripts/run_loafo_fromscratch.py` (~330 s) | REAL NetMHCpan-4.0 eluted-ligand label (71,510 HLA rows, user-supplied, gitignored) + MHCflurry 2.5.37 (pre-trained, ~20,205 supported alleles) | `results/loafo_real/{loafo_real_summary.json, family_freq_auroc.csv, population_bias.json, fromscratch_summary.json, fig_*.png}`: cross-family pooled AUROC 0.9871 (45/52 families); from-scratch family-disjoint pooled AUROC 0.8819 [0.8791, 0.8847] (422-d features, leakage guard, per-fold bootstrap CIs); population bias rho -0.21, p=0.16 n.s. | pre-trained-model number is cross-family eval, NOT leakage-controlled; the leakage-controlled number is the from-scratch 0.8819; rare-allele sub-benchmark + time-split ablation open |
 | P16 | Exploratory | root reqs | none documented | `python scripts/exp16_3d_genome.py` | none (synthetic) | stdout | synthetic contact map |
 | P17 | Exploratory | root reqs | none documented | `python scripts/exp17_model_robustness.py` | none (synthetic) | stdout | toy ODE models |
 | P18 | Exploratory | root reqs | none documented | `python scripts/exp18_community_stability.py` | none (synthetic) | stdout | toy ODE community |
@@ -227,21 +227,28 @@ cd ..
 
 # 2. Flagship P10 (CCLE landscape; data already on disk, no network)
 cd project_10
-python -m pytest tests/test_state_transitions.py -q   # synthetic tests
-python scripts/run_ccle_landscape.py                   # -> results/ccle_landscape/
+python -m pytest tests/ -q                    # 10 tests
+python scripts/run_ccle_landscape.py           # -> results/ccle_landscape/
+python scripts/run_matched_response.py         # -> results/matched_response/
+python scripts/run_matched_response_censored.py  # censor-aware, FDR + effect sizes
+python scripts/run_state_validation.py         # -> state_validation.{json,md}
 cd ..
 
-# 3. Flagship P15 (synthetic LOAFO harness; no download required)
+# 3. Flagship P15 (real-data LOAFO; data already on disk)
 cd project_15
 pip install -r requirements.txt
-python -m pytest tests/test_benchmark.py -q   # PASS
-# then the inline toy-LOAFO snippet (Section 2)
+python -m pytest tests/ -q                     # 24 pass + 1 documented skip
+python scripts/run_loafo_real.py               # MHCflurry cross-family -> results/loafo_real/
+python scripts/run_loafo_fromscratch.py        # leakage-controlled, ~330 s
+# the Section 2 toy-snippet remains valid as a no-data sanity check
 cd ..
 
-# 4. Flagship P08 (synthetic baseline; real GDC pull is blocked)
+# 4. Flagship P08 (real-data feature extraction; .seg files on disk)
 cd project_08
-python src/ecdna_pipeline.py                  # GDC attempt (logged) + synthetic baseline
-python scripts/make_p08_figures.py            # -> results/cc08_figs/
+python src/ecdna_pipeline.py                   # GDC attempt (logged) + synthetic baseline
+python scripts/make_p08_figures.py             # -> results/cc08_figs/
+python scripts/run_real_seg.py                 # -> results/real_seg_summary.json
+python scripts/run_real_seg_sample.py          # -> results/real_seg_sample_summary.json
 cd ..
 
 # 5. Supporting
@@ -272,11 +279,16 @@ Honesty notes for the checklist:
 - P11, P12, P14, P04, P05, P09 have no standalone run/figure script
   documented; their deliverable is the tested module + report, so "reproduce"
   = pytest + reading `report/*.md`.
-- P15's real-data path (IEDB/NetMHCpan) is NOT executable in this
-  environment; the checklist covers the documented synthetic path only.
-- P08's checklist entry reproduces the synthetic baseline; the real TCGA
-  pull is intentionally left to the "once GDC/open mirror reachable" state
-  documented in `project_08/report/p08_report.md`.
+- P15's real-data path IS executable now: the user-supplied NetMHCpan-4.0
+  eluted-ligand file (gitignored at `project_15/data/`) drives
+  `scripts/run_loafo_real.py` (MHCflurry cross-family, pooled AUROC 0.9871)
+  and `scripts/run_loafo_fromscratch.py` (leakage-controlled, 0.8819). The
+  synthetic harness remains the no-data sanity path.
+- P08's real-data path IS executable now: the user-supplied 2,257 GDC ASCAT
+  `.seg` files (gitignored at `project_08/data/seg_files/`) drive
+  `scripts/run_real_seg.py` and `scripts/run_real_seg_sample.py`. The
+  FISH-label gap remains (no labeled real-data AUROC is claimed; see
+  `project_08/report/p08_report.md`).
 
 ---
 
@@ -285,16 +297,26 @@ Honesty notes for the checklist:
 1. **P08 GDC/TCGA**: filtered GDC `files` API returns 400/500 from this
    environment; TCGA files are `controlled` access; cBioPortal CNV endpoint
    404; FISH-validated ecDNA labels are not bulk-downloadable. All documented
-   in `project_08/report/p08_report.md`; nothing faked.
+   in `project_08/report/p08_report.md`; nothing faked. Real-data feature
+   extraction was unblocked by a user download of 2,257 GDC ASCAT `.seg`
+   files (gitignored); the FISH-label gap remains the only honest ceiling.
 2. **P15 IEDB**: scripted full-database download returns HTTP 403 (bot
    protection, documented in `DATASET_REGISTER.md`). Per-allele TSV via the
    web UI works; pragmatic automated fallback is the NetMHCpan-bundled
-   epitope set. Not executed.
+   epitope set. The unblocked path executed: user-supplied NetMHCpan-4.0
+   eluted-ligand file (71,510 HLA rows, gitignored at `project_15/data/`)
+   drives `run_loafo_real.py` (MHCflurry 2.5.37 cross-family, pooled AUROC
+   0.9871) and `run_loafo_fromscratch.py` (leakage-controlled, 0.8819
+   [0.8791, 0.8847]).
 3. **P10 CCLE vs DepMap**: DepMap's public API failed DNS in this
    environment; CCLE (Broad, static files, no auth) was the reachable source
-   actually used. Longitudinal transition portion remains blocked pending a
-   matched drug-response pair.
-4. **Git policy exception**: the 66 MB `project_10/data/ccle_expr_tpm.txt.gz`
-   and `project_10/data/ccle_rppa.csv` are committed even though the README
-   says large raw data stay outside git; no `.gitignore` exists. Fix before
-   publishing.
+   actually used. The matched cross-sectional drug-response pair
+   (NP24.2009, user-supplied, gitignored) is executed with a censor-aware
+   BH-FDR analysis; a *longitudinal* baseline/treated transition pair
+   (scRNA-seq atlas or a reachable DepMap API) remains the open item,
+   stated as such in `project_10/report/p10_report.md`.
+4. **Git policy (RESOLVED 2026-07-16)**: the 66 MB `project_10/data/
+   ccle_expr_tpm.txt.gz` and `ccle_rppa.csv` are NOT git-tracked (verified
+   via `git ls-files`); all large raw data (P10 CCLE + DepMap omics, P10
+   drug-response, P08 .seg, P15 NetMHCpan) is excluded by `.gitignore`,
+   which does exist at the repo root.

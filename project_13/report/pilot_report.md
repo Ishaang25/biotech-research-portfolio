@@ -84,3 +84,19 @@ accept MMseqs2's output directly.
   recovery (the harder P13 task) needs residue-level reps.
 - K-mer Jaccard is a similarity proxy, not alignment identity; conclusions
   about OOD must be re-checked under MMseqs2.
+
+## Why this stays a pilot, not a scaled benchmark
+
+- **CPU-only, one sequence at a time.** ESM-2 650M embeddings are computed on
+  CPU with per-sequence (variable-length) inference; there is no GPU path, so
+  throughput is the bottleneck, not the method.
+- **No MMseqs2 binary.** OOD splits use a Biopython global-alignment
+  identity, not MMseqs2; the OOD-split / failure-taxonomy modules accept
+  MMseqs2 output directly, but the production clustering itself has not been
+  run.
+- **No multi-architecture comparison.** ESM-2 650M only; the 650M vs 3B
+  ablation is not executed.
+- **125 sequences total.** A smoke sample by design; every AUROC/CI here is
+  regenerable from the on-disk artifacts, but at this n the estimates are
+  indicative, not benchmark-grade.
+
