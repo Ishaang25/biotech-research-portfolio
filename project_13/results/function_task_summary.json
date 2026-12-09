@@ -1,0 +1,82 @@
+{
+  "n_sequences": 125,
+  "families": [
+    "kinase",
+    "gpcr",
+    "transcription_factor",
+    "antibody",
+    "oxidoreductase"
+  ],
+  "ood_design": "leave-one-family-out",
+  "esm2_logistic": {
+    "per_family": {
+      "kinase": 0.0,
+      "gpcr": 0.0,
+      "transcription_factor": 0.0,
+      "antibody": 0.0,
+      "oxidoreductase": 0.0
+    },
+    "pooled_acc": 0.0,
+    "note": "closed-set LOFO; structurally ~0% (held family is a never-seen class)"
+  },
+  "esm2_knn": {
+    "per_family": {
+      "kinase": 0.0,
+      "gpcr": 0.0,
+      "transcription_factor": 0.0,
+      "antibody": 0.0,
+      "oxidoreductase": 0.0
+    },
+    "pooled_acc": 0.0,
+    "note": "closed-set LOFO; structurally ~0% (held family is a never-seen class)"
+  },
+  "length_only": {
+    "per_family": {
+      "kinase": 0.0,
+      "gpcr": 0.0,
+      "transcription_factor": 0.0,
+      "antibody": 0.0,
+      "oxidoreductase": 0.0
+    },
+    "pooled_acc": 0.0,
+    "note": "closed-set LOFO; structurally ~0% (held family is a never-seen class)"
+  },
+  "kmer_profile": {
+    "per_family": {
+      "kinase": 0.0,
+      "gpcr": 0.0,
+      "transcription_factor": 0.0,
+      "antibody": 0.0,
+      "oxidoreductase": 0.0
+    },
+    "pooled_acc": 0.0,
+    "note": "closed-set LOFO; structurally ~0% (held family is a never-seen class)"
+  },
+  "ood_detection": {
+    "per_family_auc": {
+      "kinase": 0.4688,
+      "gpcr": 0.9012,
+      "transcription_factor": 0.8844,
+      "antibody": 0.9432,
+      "oxidoreductase": 0.8736
+    },
+    "pooled_auc": 0.81736,
+    "note": "AUC for flagging a held-family sequence as OOD vs a train-family sequence as ID (nearest-seen-family-centroid score). This is the meaningful OOD metric; closed-set acc is structurally ~0%.",
+    "pooled_auc_ci95": [
+      0.7750237433567989,
+      0.8583838502887335
+    ]
+  },
+  "failure": {
+    "task": "predict, from length / redundancy / cross-family OOD-identity, which held sequences the OOD detector MISSED (score below the median ID-side threshold). A single AUROC > 0.5 means detector failures are foreseeable from cheap sequence features.",
+    "n_sequences": 125,
+    "threshold_id_median": 1.0073904934460567,
+    "detector_miss_rate": 0.112,
+    "predictability_auroc": 0.875,
+    "predictability_top_features": {
+      "length": 0.0053834903774689245,
+      "redundancy": 0.0006556477836781097,
+      "ood_identity": 0.0005666918141078858
+    }
+  }
+}

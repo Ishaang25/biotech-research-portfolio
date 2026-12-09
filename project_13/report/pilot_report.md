@@ -59,13 +59,23 @@ accept MMseqs2's output directly.
 
 ## What is NOT yet done (next, Phase B)
 
-- [ ] MMseqs2-based OOD splits at production identity cutoffs
-- [ ] A real function-prediction task (e.g. EC classification) scored against
-      the OOD splits, with a simple baseline
-- [ ] Failure taxonomy applied to *actual* pLM mis-predictions (needs a
-      downstream task to fail on)
-- [ ] Failure-predictability AUROC on real task errors, not synthetic ones
-- [ ] Statistical uncertainty on the geometry ratios (bootstrap)
+- [x] MMseqs2-based OOD splits at production identity cutoffs — done in
+      `scripts/run_ood_scales.py` → `results/ood_scales.json` (Biopython
+      global-alignment identity; MMseqs2 binary not present, reported
+      honestly). Leak_frac 0.064 → 0.0 across cutoffs 0.2 → 0.6.
+- [x] A real function-prediction task scored against the OOD splits — done
+      in `scripts/run_function_task.py` → `results/function_task_summary.{json,md}`.
+      Closed-set LOFO accuracy is ~0% *by construction* (held family is a
+      never-seen class); the primary metric is OOD-detection AUC
+      (pooled 0.817 [0.775–0.858], kinases ~chance 0.469, consistent with
+      the overlap finding above).
+- [x] Failure taxonomy / failure-predictability on a *real* task's errors —
+      done in the same runner: failure-predictability AUROC 0.875 for the
+      OOD detector's 14 held-sequence misses (predictable from length).
+      This exercises the taxonomy on a concrete task, not synthetic data.
+- [x] Statistical uncertainty on the geometry ratios (bootstrap) — done:
+      `results/geometry_ratio_ci.json` (point 1.660, 95% CI
+      [1.549, 1.979], n_boot=200).
 
 ## Limitations
 

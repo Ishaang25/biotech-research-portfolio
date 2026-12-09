@@ -1,0 +1,358 @@
+{
+  "source_baseline": "ccle_expr_tpm (same 5-state landscape as results/ccle_landscape/, seed=42)",
+  "source_treatment": "CCLE NP24.2009 drug-response (CCLE_NP24.2009_Drug_data_2015.02.24.csv, Novartis, 458 screened lines, 24 compounds)",
+  "n_landscape_cell_lines": 890,
+  "n_np24_rows_joined": 10605,
+  "state_sizes_after_join": {
+    "0": 3889,
+    "1": 791,
+    "2": 3835,
+    "3": 1518,
+    "4": 572
+  },
+  "log10_ic50_by_state_compound": {
+    "0.0": {
+      "17-AAG": -0.9121,
+      "AEW541": 0.9031,
+      "AZD0530": 0.9031,
+      "AZD6244": 0.9031,
+      "Erlotinib": 0.9031,
+      "Irinotecan": -0.3434,
+      "L-685458": 0.9031,
+      "LBW242": 0.9031,
+      "Lapatinib": 0.9031,
+      "Nilotinib": 0.9031,
+      "Nutlin-3": 0.9031,
+      "PD-0325901": 0.9031,
+      "PD-0332991": 0.9031,
+      "PF2341066": 0.9031,
+      "PHA-665752": 0.9031,
+      "PLX4720": 0.9031,
+      "Paclitaxel": -1.9899,
+      "Panobinostat": -1.1318,
+      "RAF265": 0.4953,
+      "Sorafenib": 0.9031,
+      "TAE684": 0.6427,
+      "TKI258": 0.9031,
+      "Topotecan": -0.0884,
+      "ZD-6474": 0.9031
+    },
+    "1.0": {
+      "17-AAG": -0.4937,
+      "AEW541": 0.8344,
+      "AZD0530": 0.9031,
+      "AZD6244": 0.9031,
+      "Erlotinib": 0.9031,
+      "Irinotecan": -0.8122,
+      "L-685458": 0.9031,
+      "LBW242": 0.9031,
+      "Lapatinib": 0.9031,
+      "Nilotinib": 0.9031,
+      "Nutlin-3": 0.9031,
+      "PD-0325901": 0.9031,
+      "PD-0332991": 0.9031,
+      "PF2341066": 0.8439,
+      "PHA-665752": 0.9031,
+      "PLX4720": 0.9031,
+      "Paclitaxel": -2.2281,
+      "Panobinostat": -1.3396,
+      "RAF265": 0.5113,
+      "Sorafenib": 0.9031,
+      "TAE684": 0.3149,
+      "TKI258": 0.6721,
+      "Topotecan": -0.7479,
+      "ZD-6474": 0.9031
+    },
+    "2.0": {
+      "17-AAG": -0.8186,
+      "AEW541": 0.8791,
+      "AZD0530": 0.9031,
+      "AZD6244": 0.9031,
+      "Erlotinib": 0.9031,
+      "Irinotecan": -0.4623,
+      "L-685458": 0.9031,
+      "LBW242": 0.9031,
+      "Lapatinib": 0.9031,
+      "Nilotinib": 0.9031,
+      "Nutlin-3": 0.9031,
+      "PD-0325901": 0.9031,
+      "PD-0332991": 0.9031,
+      "PF2341066": 0.9031,
+      "PHA-665752": 0.9031,
+      "PLX4720": 0.9031,
+      "Paclitaxel": -1.8992,
+      "Panobinostat": -1.1125,
+      "RAF265": 0.4455,
+      "Sorafenib": 0.9031,
+      "TAE684": 0.6934,
+      "TKI258": 0.8464,
+      "Topotecan": -0.2969,
+      "ZD-6474": 0.9031
+    },
+    "3.0": {
+      "17-AAG": -0.5733,
+      "AEW541": 0.755,
+      "AZD0530": 0.9031,
+      "AZD6244": 0.9031,
+      "Erlotinib": 0.9031,
+      "Irinotecan": -1.1192,
+      "L-685458": 0.7801,
+      "LBW242": 0.9031,
+      "Lapatinib": 0.9031,
+      "Nilotinib": 0.9031,
+      "Nutlin-3": 0.9031,
+      "PD-0325901": 0.9031,
+      "PD-0332991": 0.7676,
+      "PF2341066": 0.6219,
+      "PHA-665752": 0.9031,
+      "PLX4720": 0.9031,
+      "Paclitaxel": -2.4673,
+      "Panobinostat": -1.7726,
+      "RAF265": 0.2659,
+      "Sorafenib": 0.8394,
+      "TAE684": 0.2095,
+      "TKI258": 0.5509,
+      "Topotecan": -1.0466,
+      "ZD-6474": 0.9031
+    },
+    "4.0": {
+      "17-AAG": -1.3117,
+      "AEW541": 0.5542,
+      "AZD0530": 0.9031,
+      "AZD6244": -0.1267,
+      "Erlotinib": 0.9031,
+      "Irinotecan": -0.5904,
+      "L-685458": 0.9031,
+      "LBW242": 0.9031,
+      "Lapatinib": 0.7697,
+      "Nilotinib": 0.9031,
+      "Nutlin-3": 0.9031,
+      "PD-0325901": -0.8944,
+      "PD-0332991": 0.9031,
+      "PF2341066": 0.9031,
+      "PHA-665752": 0.9031,
+      "PLX4720": 0.9031,
+      "Paclitaxel": -2.079,
+      "Panobinostat": -1.3435,
+      "RAF265": 0.5468,
+      "Sorafenib": 0.9031,
+      "TAE684": 0.2537,
+      "TKI258": 0.8653,
+      "Topotecan": -0.3952,
+      "ZD-6474": 0.9031
+    }
+  },
+  "top_discriminating_compounds": [
+    {
+      "compound": "PD-0325901",
+      "log10_ic50_by_state": {
+        "0": 0.9031,
+        "1": 0.9031,
+        "2": 0.9031,
+        "3": 0.9031,
+        "4": -0.8944
+      },
+      "most_sensitive_state": 4,
+      "least_sensitive_state": 0,
+      "spread_log10ic50": 1.7975,
+      "n_cell_lines": 458
+    },
+    {
+      "compound": "AZD6244",
+      "log10_ic50_by_state": {
+        "0": 0.9031,
+        "1": 0.9031,
+        "2": 0.9031,
+        "3": 0.9031,
+        "4": -0.1267
+      },
+      "most_sensitive_state": 4,
+      "least_sensitive_state": 0,
+      "spread_log10ic50": 1.0298,
+      "n_cell_lines": 457
+    },
+    {
+      "compound": "Topotecan",
+      "log10_ic50_by_state": {
+        "0": -0.0884,
+        "1": -0.7479,
+        "2": -0.2969,
+        "3": -1.0466,
+        "4": -0.3952
+      },
+      "most_sensitive_state": 3,
+      "least_sensitive_state": 0,
+      "spread_log10ic50": 0.9582,
+      "n_cell_lines": 458
+    },
+    {
+      "compound": "17-AAG",
+      "log10_ic50_by_state": {
+        "0": -0.9121,
+        "1": -0.4937,
+        "2": -0.8186,
+        "3": -0.5733,
+        "4": -1.3117
+      },
+      "most_sensitive_state": 4,
+      "least_sensitive_state": 1,
+      "spread_log10ic50": 0.8181,
+      "n_cell_lines": 457
+    },
+    {
+      "compound": "Irinotecan",
+      "log10_ic50_by_state": {
+        "0": -0.3434,
+        "1": -0.8122,
+        "2": -0.4623,
+        "3": -1.1192,
+        "4": -0.5904
+      },
+      "most_sensitive_state": 3,
+      "least_sensitive_state": 0,
+      "spread_log10ic50": 0.7758,
+      "n_cell_lines": 291
+    },
+    {
+      "compound": "Panobinostat",
+      "log10_ic50_by_state": {
+        "0": -1.1318,
+        "1": -1.3396,
+        "2": -1.1125,
+        "3": -1.7726,
+        "4": -1.3435
+      },
+      "most_sensitive_state": 3,
+      "least_sensitive_state": 2,
+      "spread_log10ic50": 0.6601,
+      "n_cell_lines": 454
+    },
+    {
+      "compound": "Paclitaxel",
+      "log10_ic50_by_state": {
+        "0": -1.9899,
+        "1": -2.2281,
+        "2": -1.8992,
+        "3": -2.4673,
+        "4": -2.079
+      },
+      "most_sensitive_state": 3,
+      "least_sensitive_state": 2,
+      "spread_log10ic50": 0.568,
+      "n_cell_lines": 457
+    },
+    {
+      "compound": "TAE684",
+      "log10_ic50_by_state": {
+        "0": 0.6427,
+        "1": 0.3149,
+        "2": 0.6934,
+        "3": 0.2095,
+        "4": 0.2537
+      },
+      "most_sensitive_state": 3,
+      "least_sensitive_state": 2,
+      "spread_log10ic50": 0.4839,
+      "n_cell_lines": 458
+    },
+    {
+      "compound": "TKI258",
+      "log10_ic50_by_state": {
+        "0": 0.9031,
+        "1": 0.6721,
+        "2": 0.8464,
+        "3": 0.5509,
+        "4": 0.8653
+      },
+      "most_sensitive_state": 3,
+      "least_sensitive_state": 0,
+      "spread_log10ic50": 0.3522,
+      "n_cell_lines": 458
+    },
+    {
+      "compound": "AEW541",
+      "log10_ic50_by_state": {
+        "0": 0.9031,
+        "1": 0.8344,
+        "2": 0.8791,
+        "3": 0.755,
+        "4": 0.5542
+      },
+      "most_sensitive_state": 4,
+      "least_sensitive_state": 0,
+      "spread_log10ic50": 0.3489,
+      "n_cell_lines": 457
+    }
+  ],
+  "regulator_response_cross_tab": [
+    {
+      "regulator": "E-Cadherin",
+      "compound": "PD-0325901",
+      "n_states": 5,
+      "spearman_state_mean_vs_state_log10ic50": -0.7071,
+      "p": 0.18169011381620942,
+      "note": "computed on 5 state means: underpowered, association only, not causal"
+    },
+    {
+      "regulator": "YAP_pS127_Caution",
+      "compound": "PD-0325901",
+      "n_states": 5,
+      "spearman_state_mean_vs_state_log10ic50": 0.0,
+      "p": 1.0,
+      "note": "computed on 5 state means: underpowered, association only, not causal"
+    },
+    {
+      "regulator": "YAP_Caution",
+      "compound": "PD-0325901",
+      "n_states": 5,
+      "spearman_state_mean_vs_state_log10ic50": 0.0,
+      "p": 1.0,
+      "note": "computed on 5 state means: underpowered, association only, not causal"
+    },
+    {
+      "regulator": "EGFR",
+      "compound": "PD-0325901",
+      "n_states": 5,
+      "spearman_state_mean_vs_state_log10ic50": 0.0,
+      "p": 1.0,
+      "note": "computed on 5 state means: underpowered, association only, not causal"
+    },
+    {
+      "regulator": "PAI-1",
+      "compound": "PD-0325901",
+      "n_states": 5,
+      "spearman_state_mean_vs_state_log10ic50": 0.0,
+      "p": 1.0,
+      "note": "computed on 5 state means: underpowered, association only, not causal"
+    }
+  ],
+  "gnf_secondary_check": {
+    "n_gnf_compounds": 26,
+    "n_gnf_cell_lines": 206,
+    "gnf_lines_joined_to_landscape": 182,
+    "compound_names_shared_with_np24": [
+      "17-AAG",
+      "AEW541",
+      "AZD0530",
+      "AZD6244",
+      "Erlotinib",
+      "Irinotecan",
+      "L-685458",
+      "LBW242",
+      "Lapatinib",
+      "Nutlin-3",
+      "PD-0325901",
+      "PD-0332991",
+      "PHA-665752",
+      "Paclitaxel",
+      "Panobinostat",
+      "RAF265",
+      "Sorafenib",
+      "TAE684",
+      "TKI258",
+      "Topotecan"
+    ],
+    "note": "GNF 2009 IC50 table; '>20' strings are censored low-activity values; used as a SECONDARY concordance source only, not merged into the primary NP24 result"
+  },
+  "honest_scope": "CCLE is a cross-section: this pairs a baseline expression state with a drug-sensitivity phenotype measured in the same lines (matched cross-section pair). It is NOT a longitudinal pre/post-treatment transition. Regulator-vs-response cross-tab is computed on 5 state means: association only, underpowered, not causal."
+}

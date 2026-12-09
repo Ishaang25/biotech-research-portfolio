@@ -104,6 +104,129 @@ def parse_seg_lines(path_or_text) -> pd.DataFrame:
     return pd.DataFrame(rows)
 
 
+# --------------------------------------------------------------------------
+# GDC ASCAT .seg (integer copy number) — the schema the user-supplied
+# TCGA-BRCA files actually use. Distinct from parse_seg_lines above.
+# --------------------------------------------------------------------------
+
+# GDC ASCAT copy-number variation files are TAB-separated with 7 columns:
+#   GDC_Aliquot  Chromosome  Start  End  Copy_Number  Major  Minor
+# i.e. absolute integer copy number, NOT a log2 ratio. This parser returns
+# [chrom, start, end, copy_number] and lets the header + any non-numeric row
+# fall out via the try/except (int("Start") / int("Copy_Number") -> skip).
+def parse_ascate_seg(path_or_text) -> pd.DataFrame:
+    """Parse GDC ASCAT `.seg` (chrom start end copy_number) rows."""
+    if isinstance(path_or_text, str) and Path(path_or_text).is_file():
+        lines = Path(path_or_text).read_text().splitlines()
+    else:
+        lines = str(path_or_text).splitlines()
+    rows = []
+    for ln in lines:
+        ln = ln.strip()
+        if not ln:
+            continue
+        p = ln.split("\t")
+        if len(p) < 5:
+            p = ln.split()
+        if len(p) < 5:
+            continue
+        chrom, start_s, end_s, cn_s = p[1], p[2], p[3], p[4]
+        try:
+            rows.append({"chrom": chrom, "start": int(start_s),
+                         "end": int(end_s),
+                         "copy_number": int(cn_s)})
+        except ValueError:
+            continue  # header row or malformed line
+    return pd.DataFrame(rows)
+
+
+def sample_cnv_entropy(segs: pd.DataFrame) -> float:
+    """
+    Sample-level CNV entropy: Shannon entropy (bits) of the absolute
+    copy-number distribution across ALL of a sample's segments, weighted by
+    segment length. Captures how many distinct CN states a sample's genome
+    sits in (0 for a single-state genome). A sample-level feature; assigned
+    to every amplicon call from that sample.
+    """
+    if segs is None or len(segs) == 0:
+        return 0.0
+    cns = np.asarray(segs["copy_number"].to_numpy())
+    lens = np.asarray((segs["end"] - segs["start"]).to_numpy())
+    total = int(lens.sum())
+    if total == 0:
+        return 0.0
+    ent = 0.0
+    for cn in np.unique(cns):
+        p = float(lens[cns == cn].sum()) / total
+        if p > 0:
+            ent -= p * np.log2(p)
+    return float(ent)
+
+
+def ascate_to_amplicon_features(
+    segs: pd.DataFrame,
+    sample_id: str = "ascate",
+    oncogenes: Optional[List[Tuple[str, int, int]]] = None,
+    cn_threshold: int = 4,
+    min_size: int = 100_000,
+) -> List[AmpliconFeatures]:
+    """
+    Turn GDC ASCAT CN rows into `AmpliconFeatures`. A segment with
+    ``copy_number >= cn_threshold`` AND length ``>= min_size`` is a
+    high-level focal amplification (candidate amplicon). CN features are
+    filled (mean_log2_ratio stores log2(copy_number)); SV-derived features
+    (breakpoint density is the trivial 2-boundary value, BFB/circularity,
+    ATAC, H3K9ac) are set to 0 -- not invented. ``is_ecdna`` stays None
+    (no FISH-validated label); ``cnv_entropy`` is the sample-level CN
+    distribution entropy.
+
+    ``cn_threshold=4`` (two extra copies over diploid) is the standing
+    high-level amplification call; CN 3 (a single-copy gain) is recorded in
+    the CN distribution but not treated as an amplicon. The threshold is a
+    named, documented constant, not a discovered value.
+    """
+    oncogenes = oncogenes or []
+    ent = sample_cnv_entropy(segs)
+
+    def _norm(c):
+        # ASCAT rows carry "chr7" while the fixed reference list is bare "7"
+        c = str(c)
+        return c[3:] if c.lower().startswith("chr") else c
+
+    out: List[AmpliconFeatures] = []
+    for _, row in segs.iterrows():
+        cn = int(row["copy_number"])
+        size = int(row["end"] - row["start"])
+        if cn < cn_threshold or size < min_size:
+            continue
+        bpd = compute_breakpoint_density([int(row["start"]), int(row["end"])],
+                                         int(row["start"]), int(row["end"]))
+        chrom_norm = _norm(row["chrom"])
+        onco = 0.0
+        for oc, os_, oe in oncogenes:
+            if chrom_norm == _norm(oc) and int(row["start"]) <= oe and \
+                    int(row["end"]) >= os_:
+                onco = max(onco, float(cn))  # DNA amplification proxy
+        out.append(AmpliconFeatures(
+            sample_id=sample_id,
+            amplicon_id=f"{row['chrom']}:{int(row['start'])}-{int(row['end'])}",
+            chrom=str(row["chrom"]), start=int(row["start"]),
+            end=int(row["end"]),
+            mean_log2_ratio=float(np.log2(max(cn, 1))),
+            cnv_entropy=float(ent),
+            size_bp=size,
+            breakpoint_density=float(bpd),
+            n_bfb_signatures=0,
+            circularity_score=0.0,
+            max_oncogene_rna_dna_ratio=float(onco),
+            atac_signal=0.0, h3k9ac_signal=0.0,
+            is_ecdna=None,            # NO LABEL -- not FISH-validated
+            is_fish_validated=False,
+        ))
+    return out
+
+
+
 def segments_to_amplicon_features(
     segs: pd.DataFrame,
     sample_id: str = "tcga",

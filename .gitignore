@@ -13,6 +13,30 @@ project_10/data/ccle_rppa.csv
 # (Small reproducible inputs such as project_13/data/*.fasta ARE committed;
 #  only bulk raw downloads are excluded.)
 
+# P08 GDC BRCA .seg downloads (2257 files, ~31 MB total) — re-fetch via GDC
+#  or the P08 data-loader; never committed.
+project_08/data/seg_files/
+
+# P10 DepMap Public 26Q3 omics batch (user-supplied; ~390 MB) — re-download
+#  from DepMap Public; never committed.
+project_10/data/OmicsExpressionTPMLogp1HumanProteinCodingGenes.csv
+project_10/data/OmicsProfiles.csv
+project_10/data/OmicsGlobalSignatures.csv
+project_10/data/Model.csv
+project_10/data/ModelCondition.csv
+
+# P10 CCLE drug-response (user-supplied, matched treatment side): NP24.2009
+# dose-response CSV + GNF IC50 workbook + compound profiling. Re-download
+# from CCLE (no auth); never committed.
+project_10/data/CCLE_NP24.2009_Drug_data_2015.02.24.csv
+project_10/data/CCLE_NP24.2009_profiling_2012.02.20.csv
+project_10/data/CCLE_GNF_data_090613.xls
+
+# P15 NetMHCpan-4.0 training data (user-supplied tarball, ~88 MB extracted)
+#  plus any NetMHCpan model weight caches — re-extract; never committed.
+project_15/data/
+project_15/models/
+
 # --- Python / tooling ---
 __pycache__/
 *.py[cod]

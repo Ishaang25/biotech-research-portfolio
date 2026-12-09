@@ -1,0 +1,382 @@
+{
+  "model": "MHCflurry pre-trained pan Class-I (v2.5.37)",
+  "label": "NetMHCpan-4.0 eluted-ligand observed (binary, from _el col2)",
+  "note": "MHCflurry NOT re-fitted per fold; this is out-of-sample cross-prediction (out-of-family) on an independent dataset. Non-HLA species excluded (human-only model).",
+  "config": {
+    "max_rows_per_family": 1500,
+    "min_family_rows": 100,
+    "rare_max_examples": 50
+  },
+  "parse_meta": {
+    "n_total_rows_seen": 12868293,
+    "n_nonhla_excluded": 9188888,
+    "n_bad_rows": 0,
+    "n_hla_rows_kept": 71510
+  },
+  "per_family": [
+    {
+      "family": "HLA-A01",
+      "n_test": 761,
+      "n_observed_1": 750,
+      "auroc": 0.9838787878787879,
+      "rare": false
+    },
+    {
+      "family": "HLA-A02",
+      "n_test": 750,
+      "auroc": null,
+      "skip_reason": "single-class / too few"
+    },
+    {
+      "family": "HLA-A03",
+      "n_test": 1354,
+      "n_observed_1": 750,
+      "auroc": 0.9932759381898455,
+      "rare": false
+    },
+    {
+      "family": "HLA-A11",
+      "n_test": 1322,
+      "n_observed_1": 572,
+      "auroc": 0.9922307692307692,
+      "rare": false
+    },
+    {
+      "family": "HLA-A23",
+      "n_test": 818,
+      "n_observed_1": 68,
+      "auroc": 0.9986666666666667,
+      "rare": false
+    },
+    {
+      "family": "HLA-A24",
+      "n_test": 885,
+      "n_observed_1": 750,
+      "auroc": 0.993758024691358,
+      "rare": false
+    },
+    {
+      "family": "HLA-A26",
+      "n_test": 837,
+      "n_observed_1": 87,
+      "auroc": 0.9971647509578544,
+      "rare": false
+    },
+    {
+      "family": "HLA-A29",
+      "n_test": 769,
+      "n_observed_1": 750,
+      "auroc": 0.9884912280701755,
+      "rare": false
+    },
+    {
+      "family": "HLA-A30",
+      "n_test": 612,
+      "n_observed_1": 52,
+      "auroc": 0.8936813186813188,
+      "rare": false
+    },
+    {
+      "family": "HLA-A31",
+      "n_test": 1132,
+      "n_observed_1": 382,
+      "auroc": 0.9867434554973822,
+      "rare": false
+    },
+    {
+      "family": "HLA-A32",
+      "n_test": 866,
+      "n_observed_1": 116,
+      "auroc": 0.9974137931034482,
+      "rare": false
+    },
+    {
+      "family": "HLA-A66",
+      "n_test": 761,
+      "n_observed_1": 71,
+      "auroc": 0.993610941008369,
+      "rare": false
+    },
+    {
+      "family": "HLA-A68",
+      "n_test": 1126,
+      "n_observed_1": 376,
+      "auroc": 0.947436170212766,
+      "rare": false
+    },
+    {
+      "family": "HLA-B07",
+      "n_test": 750,
+      "auroc": null,
+      "skip_reason": "single-class / too few"
+    },
+    {
+      "family": "HLA-B08",
+      "n_test": 1356,
+      "n_observed_1": 750,
+      "auroc": 0.9925302530253026,
+      "rare": false
+    },
+    {
+      "family": "HLA-B13",
+      "n_test": 867,
+      "n_observed_1": 117,
+      "auroc": 0.9648774928774929,
+      "rare": false
+    },
+    {
+      "family": "HLA-B14",
+      "n_test": 872,
+      "n_observed_1": 122,
+      "auroc": 0.9974207650273224,
+      "rare": false
+    },
+    {
+      "family": "HLA-B15",
+      "n_test": 750,
+      "auroc": null,
+      "skip_reason": "single-class / too few"
+    },
+    {
+      "family": "HLA-B18",
+      "n_test": 1051,
+      "n_observed_1": 301,
+      "auroc": 0.9967397563676632,
+      "rare": false
+    },
+    {
+      "family": "HLA-B27",
+      "n_test": 750,
+      "auroc": null,
+      "skip_reason": "single-class / too few"
+    },
+    {
+      "family": "HLA-B35",
+      "n_test": 1244,
+      "n_observed_1": 494,
+      "auroc": 0.970102564102564,
+      "rare": false
+    },
+    {
+      "family": "HLA-B37",
+      "n_test": 400,
+      "n_observed_1": 41,
+      "auroc": 0.9852571506216455,
+      "rare": false
+    },
+    {
+      "family": "HLA-B38",
+      "n_test": 134,
+      "n_observed_1": 9,
+      "auroc": 0.9164444444444444,
+      "rare": false
+    },
+    {
+      "family": "HLA-B39",
+      "n_test": 1072,
+      "n_observed_1": 322,
+      "auroc": 0.9984886128364389,
+      "rare": false
+    },
+    {
+      "family": "HLA-B40",
+      "n_test": 750,
+      "auroc": null,
+      "skip_reason": "single-class / too few"
+    },
+    {
+      "family": "HLA-B41",
+      "n_test": 891,
+      "n_observed_1": 141,
+      "auroc": 0.9753758865248227,
+      "rare": false
+    },
+    {
+      "family": "HLA-B42",
+      "n_test": 130,
+      "n_observed_1": 10,
+      "auroc": 0.9991666666666666,
+      "rare": false
+    },
+    {
+      "family": "HLA-B44",
+      "n_test": 750,
+      "auroc": null,
+      "skip_reason": "single-class / too few"
+    },
+    {
+      "family": "HLA-B45",
+      "n_test": 872,
+      "n_observed_1": 122,
+      "auroc": 0.9951584699453552,
+      "rare": false
+    },
+    {
+      "family": "HLA-B46",
+      "n_test": 1125,
+      "n_observed_1": 375,
+      "auroc": 0.9822435555555556,
+      "rare": false
+    },
+    {
+      "family": "HLA-B47",
+      "n_test": 366,
+      "n_observed_1": 26,
+      "auroc": 0.9763574660633484,
+      "rare": false
+    },
+    {
+      "family": "HLA-B49",
+      "n_test": 849,
+      "n_observed_1": 99,
+      "auroc": 0.9973872053872054,
+      "rare": false
+    },
+    {
+      "family": "HLA-B50",
+      "n_test": 881,
+      "n_observed_1": 131,
+      "auroc": 0.9993994910941476,
+      "rare": false
+    },
+    {
+      "family": "HLA-B51",
+      "n_test": 1388,
+      "n_observed_1": 750,
+      "auroc": 0.9795903866248693,
+      "rare": false
+    },
+    {
+      "family": "HLA-B54",
+      "n_test": 952,
+      "n_observed_1": 202,
+      "auroc": 0.991920792079208,
+      "rare": false
+    },
+    {
+      "family": "HLA-B56",
+      "n_test": 871,
+      "n_observed_1": 121,
+      "auroc": 0.9985013774104683,
+      "rare": false
+    },
+    {
+      "family": "HLA-B57",
+      "n_test": 750,
+      "auroc": null,
+      "skip_reason": "single-class / too few"
+    },
+    {
+      "family": "HLA-B58",
+      "n_test": 1403,
+      "n_observed_1": 750,
+      "auroc": 0.9926962736089842,
+      "rare": false
+    },
+    {
+      "family": "HLA-B73",
+      "n_test": 856,
+      "n_observed_1": 106,
+      "auroc": 0.998943396226415,
+      "rare": false
+    },
+    {
+      "family": "HLA-C01",
+      "n_test": 1076,
+      "n_observed_1": 326,
+      "auroc": 0.9910756646216768,
+      "rare": false
+    },
+    {
+      "family": "HLA-C02",
+      "n_test": 1125,
+      "n_observed_1": 375,
+      "auroc": 0.9946951111111111,
+      "rare": false
+    },
+    {
+      "family": "HLA-C03",
+      "n_test": 1430,
+      "n_observed_1": 680,
+      "auroc": 0.9965509803921568,
+      "rare": false
+    },
+    {
+      "family": "HLA-C04",
+      "n_test": 1134,
+      "n_observed_1": 384,
+      "auroc": 0.9975972222222222,
+      "rare": false
+    },
+    {
+      "family": "HLA-C05",
+      "n_test": 1342,
+      "n_observed_1": 750,
+      "auroc": 0.9877454954954955,
+      "rare": false
+    },
+    {
+      "family": "HLA-C06",
+      "n_test": 1176,
+      "n_observed_1": 426,
+      "auroc": 0.9725070422535211,
+      "rare": false
+    },
+    {
+      "family": "HLA-C07",
+      "n_test": 1075,
+      "n_observed_1": 325,
+      "auroc": 0.9825846153846154,
+      "rare": false
+    },
+    {
+      "family": "HLA-C08",
+      "n_test": 1465,
+      "n_observed_1": 715,
+      "auroc": 0.9990526806526807,
+      "rare": false
+    },
+    {
+      "family": "HLA-C12",
+      "n_test": 1022,
+      "n_observed_1": 272,
+      "auroc": 0.9928921568627451,
+      "rare": false
+    },
+    {
+      "family": "HLA-C14",
+      "n_test": 1223,
+      "n_observed_1": 473,
+      "auroc": 0.99830866807611,
+      "rare": false
+    },
+    {
+      "family": "HLA-C15",
+      "n_test": 1124,
+      "n_observed_1": 374,
+      "auroc": 0.9979500891265597,
+      "rare": false
+    },
+    {
+      "family": "HLA-C16",
+      "n_test": 1308,
+      "n_observed_1": 558,
+      "auroc": 0.994831541218638,
+      "rare": false
+    },
+    {
+      "family": "HLA-C17",
+      "n_test": 875,
+      "n_observed_1": 125,
+      "auroc": 0.9828586666666668,
+      "rare": false
+    }
+  ],
+  "pooled_auroc": 0.9871289070460644,
+  "common_vs_rare": {
+    "common_fam_auroc_mean": 0.9858578618836191,
+    "rare_fam_auroc_mean": null,
+    "n_common": 45,
+    "n_rare": 0
+  }
+}

@@ -1,0 +1,320 @@
+{
+  "source": "user-supplied TCGA-BRCA GDC ASCAT .seg (controlled access, n=2257 files), integer copy-number schema",
+  "n_files": 2257,
+  "unparseable": 0,
+  "n_files_with_amplicon": 2127,
+  "total_candidate_amplicons": 140865,
+  "amplicon_call": "copy_number>=4 AND size>=100000 bp",
+  "amplicon_mean_copy_number": {
+    "mean": 6.56500195222376,
+    "median": 5.0,
+    "p90": 11.0
+  },
+  "per_file_sample_cn_entropy_bits": {
+    "mean": 1.508745948632829,
+    "median": 1.517204227042343,
+    "p90": 2.4043131590584967
+  },
+  "per_file_mean_copy_number": {
+    "mean": 3.600157145829726
+  },
+  "top20_regions": [
+    {
+      "region": "chr1:61735-248930189",
+      "sample": "TCGA-BRCA.454e0016-63ac-4727-a1bd-0319b09d17a0.ascat3.allelic_specific.seg",
+      "log2_cn": 2.584962500721156,
+      "size_bp": 248868454,
+      "score": 643.315621202448
+    },
+    {
+      "region": "chr2:12784-242147305",
+      "sample": "TCGA-BRCA.298c4e12-a695-48f1-830a-ae66a78e3ee4.ascat3.allelic_specific.seg",
+      "log2_cn": 2.584962500721156,
+      "size_bp": 242134521,
+      "score": 625.9086569150793
+    },
+    {
+      "region": "chr2:12784-242147305",
+      "sample": "TCGA-BRCA.df0ea333-0f5a-4da4-9242-f74a28e6a9ac.ascat3.allelic_specific.seg",
+      "log2_cn": 2.584962500721156,
+      "size_bp": 242134521,
+      "score": 625.9086569150793
+    },
+    {
+      "region": "chr2:12784-242147305",
+      "sample": "TCGA-BRCA.ff8bc49a-9c34-45ab-864b-0e052fd6e594.ascat3.allelic_specific.seg",
+      "log2_cn": 2.584962500721156,
+      "size_bp": 242134521,
+      "score": 625.9086569150793
+    },
+    {
+      "region": "chr1:24889555-248930189",
+      "sample": "TCGA-BRCA.a9358498-02cf-4073-89bd-7c6add6e4120.ascat3.allelic_specific.seg",
+      "log2_cn": 2.584962500721156,
+      "size_bp": 224040634,
+      "score": 579.1366375277933
+    },
+    {
+      "region": "chr1:61735-248930189",
+      "sample": "TCGA-BRCA.752855b4-0b2c-4e89-b11f-f4e52d40c45f.ascat3.allelic_specific.seg",
+      "log2_cn": 2.321928094887362,
+      "size_bp": 248868454,
+      "score": 577.8546552737831
+    },
+    {
+      "region": "chr5:15532-181363319",
+      "sample": "TCGA-BRCA.d0a1e510-1f13-4153-ab54-e813217d5704.ascat3.allelic_specific.seg",
+      "log2_cn": 3.169925001442312,
+      "size_bp": 181347787,
+      "score": 574.8588839675351
+    },
+    {
+      "region": "chr2:12784-220529671",
+      "sample": "TCGA-BRCA.11491d25-c862-49e4-8e23-ebbed8e1d87b.ascat3.allelic_specific.seg",
+      "log2_cn": 2.584962500721156,
+      "size_bp": 220516887,
+      "score": 570.0278836707646
+    },
+    {
+      "region": "chr2:12784-242147305",
+      "sample": "TCGA-BRCA.04ca65ff-5024-4c58-9c7e-5f03691f3c6d.ascat2.allelic_specific.seg",
+      "log2_cn": 2.321928094887362,
+      "size_bp": 242134521,
+      "score": 562.218947051994
+    },
+    {
+      "region": "chr2:12784-242147305",
+      "sample": "TCGA-BRCA.04ca65ff-5024-4c58-9c7e-5f03691f3c6d.ascat3.allelic_specific.seg",
+      "log2_cn": 2.321928094887362,
+      "size_bp": 242134521,
+      "score": 562.218947051994
+    },
+    {
+      "region": "chr2:12784-242147305",
+      "sample": "TCGA-BRCA.67091f0b-d37a-45b7-9b30-9254fdf898a5.ascat3.allelic_specific.seg",
+      "log2_cn": 2.321928094887362,
+      "size_bp": 242134521,
+      "score": 562.218947051994
+    },
+    {
+      "region": "chr1:35567056-248930189",
+      "sample": "TCGA-BRCA.5ffeb466-cd09-441c-a635-9feea1d71ff4.ascat3.allelic_specific.seg",
+      "log2_cn": 2.584962500721156,
+      "size_bp": 213363133,
+      "score": 551.5356978413806
+    },
+    {
+      "region": "chr5:15532-181363319",
+      "sample": "TCGA-BRCA.2bb73e92-de96-408c-a239-ed6999006c6f.ascat3.allelic_specific.seg",
+      "log2_cn": 3.0,
+      "size_bp": 181347787,
+      "score": 544.043361
+    },
+    {
+      "region": "chr5:15532-181363319",
+      "sample": "TCGA-BRCA.ff8bc49a-9c34-45ab-864b-0e052fd6e594.ascat3.allelic_specific.seg",
+      "log2_cn": 3.0,
+      "size_bp": 181347787,
+      "score": 544.043361
+    },
+    {
+      "region": "chr4:12281-190106768",
+      "sample": "TCGA-BRCA.e58bcf4e-94ae-47b3-9148-43a76567841d.ascat3.allelic_specific.seg",
+      "log2_cn": 2.807354922057604,
+      "size_bp": 190094487,
+      "score": 533.6626937354653
+    },
+    {
+      "region": "chr7:43259-159334314",
+      "sample": "TCGA-BRCA.92324d49-edbe-410b-9613-47089246d8a1.ascat3.allelic_specific.seg",
+      "log2_cn": 3.321928094887362,
+      "size_bp": 159291055,
+      "score": 529.153430868748
+    },
+    {
+      "region": "chr1:27372958-227993493",
+      "sample": "TCGA-BRCA.b71535be-881b-4ea5-888a-1f2afbdec4d1.ascat3.allelic_specific.seg",
+      "log2_cn": 2.584962500721156,
+      "size_bp": 200620535,
+      "score": 518.5965598496161
+    },
+    {
+      "region": "chr3:18667-198169247",
+      "sample": "TCGA-BRCA.8428a325-211e-4a7d-99df-ef5cf6e57c77.ascat3.allelic_specific.seg",
+      "log2_cn": 2.584962500721156,
+      "size_bp": 198150580,
+      "score": 512.2118187961474
+    },
+    {
+      "region": "chr3:18667-198169247",
+      "sample": "TCGA-BRCA.89a93ef7-73a7-451f-9c83-251b827f02c6.ascat3.allelic_specific.seg",
+      "log2_cn": 2.584962500721156,
+      "size_bp": 198150580,
+      "score": 512.2118187961474
+    },
+    {
+      "region": "chr3:18667-198169247",
+      "sample": "TCGA-BRCA.cbe5aea9-00bc-40c4-9e9d-bbf285a2b8df.ascat3.allelic_specific.seg",
+      "log2_cn": 2.584962500721156,
+      "size_bp": 198150580,
+      "score": 512.2118187961474
+    }
+  ],
+  "top20_focal_regions": [
+    {
+      "region": "chr17:39193402-39325139",
+      "sample": "19ff9e1e-d098-42ab-aa5e-96b8f5f78242.wgs.ASCAT.copy_number_variation.seg",
+      "log2_cn": 8.584962500721156,
+      "size_bp": 131737,
+      "score": 1.130957204957503
+    },
+    {
+      "region": "chr21:15660084-16194754",
+      "sample": "a7c26dde-f8c4-4534-9c04-a90203311791.wgs.ASCAT.copy_number_variation.seg",
+      "log2_cn": 7.357552004618084,
+      "size_bp": 534670,
+      "score": 3.9338623303091507
+    },
+    {
+      "region": "chr5:100155924-100618013",
+      "sample": "TCGA-BRCA.fd63fcef-ebac-4386-beb6-29d42bdae2d9.ascat3.allelic_specific.seg",
+      "log2_cn": 7.199672344836364,
+      "size_bp": 462089,
+      "score": 3.326889394153091
+    },
+    {
+      "region": "chr5:100155924-100618013",
+      "sample": "TCGA-BRCA.fd63fcef-ebac-4386-beb6-29d42bdae2d9.ascat2.allelic_specific.seg",
+      "log2_cn": 7.1799090900149345,
+      "size_bp": 462089,
+      "score": 3.317757011495911
+    },
+    {
+      "region": "chr21:15548796-15658558",
+      "sample": "a7c26dde-f8c4-4534-9c04-a90203311791.wgs.ASCAT.copy_number_variation.seg",
+      "log2_cn": 6.894817763307944,
+      "size_bp": 109762,
+      "score": 0.7567889873362065
+    },
+    {
+      "region": "chr21:15295395-15464754",
+      "sample": "a7c26dde-f8c4-4534-9c04-a90203311791.wgs.ASCAT.copy_number_variation.seg",
+      "log2_cn": 6.894817763307944,
+      "size_bp": 169359,
+      "score": 1.1676994415760702
+    },
+    {
+      "region": "chr17:39193016-39339512",
+      "sample": "TCGA-BRCA.83122683-8f67-481a-92f2-f60687a83ba3.ascat2.allelic_specific.seg",
+      "log2_cn": 6.845490050944375,
+      "size_bp": 146496,
+      "score": 1.002836910503147
+    },
+    {
+      "region": "chr15:98537622-99013645",
+      "sample": "8a056a01-fe82-444f-8ff5-60a15b471338.wgs.ASCAT.copy_number_variation.seg",
+      "log2_cn": 6.78135971352466,
+      "size_bp": 476023,
+      "score": 3.228083194911149
+    },
+    {
+      "region": "chr6:106033623-107137643",
+      "sample": "468edab3-0e8c-4ff8-abb6-7aeac670a729.wgs.ASCAT.copy_number_variation.seg",
+      "log2_cn": 6.643856189774724,
+      "size_bp": 1104020,
+      "score": 7.334950110635091
+    },
+    {
+      "region": "chr7:55008846-55919820",
+      "sample": "TCGA-BRCA.e49bd6ce-bbab-4c77-a49d-6a85bf2e1f14.ascat2.allelic_specific.seg",
+      "log2_cn": 6.6293566200796095,
+      "size_bp": 910974,
+      "score": 6.039171517620402
+    },
+    {
+      "region": "chr15:97232465-99149363",
+      "sample": "TCGA-BRCA.cdcbf3a0-b1eb-4a63-b669-f7a6438c6902.ascat3.allelic_specific.seg",
+      "log2_cn": 6.6293566200796095,
+      "size_bp": 1916898,
+      "score": 12.707800446317362
+    },
+    {
+      "region": "chr7:55008846-55647360",
+      "sample": "TCGA-BRCA.e49bd6ce-bbab-4c77-a49d-6a85bf2e1f14.ascat3.allelic_specific.seg",
+      "log2_cn": 6.614709844115208,
+      "size_bp": 638514,
+      "score": 4.223584841405378
+    },
+    {
+      "region": "chr17:39356624-39726739",
+      "sample": "TCGA-BRCA.04174e2d-2241-4ac5-a0b1-653b8fd41db9.ascat2.allelic_specific.seg",
+      "log2_cn": 6.569855608330948,
+      "size_bp": 370115,
+      "score": 2.431602108477409
+    },
+    {
+      "region": "chr17:36981067-37198469",
+      "sample": "TCGA-BRCA.8f2c56aa-6e4e-4b56-90bf-e70cfc9206f3.ascat2.allelic_specific.seg",
+      "log2_cn": 6.539158811108031,
+      "size_bp": 217402,
+      "score": 1.4216262038525083
+    },
+    {
+      "region": "chr17:39530410-39972512",
+      "sample": "TCGA-BRCA.01a1e8a0-51e3-400b-81dc-581a93199892.ascat2.allelic_specific.seg",
+      "log2_cn": 6.539158811108031,
+      "size_bp": 442102,
+      "score": 2.8909751887084827
+    },
+    {
+      "region": "chr15:97232465-99149363",
+      "sample": "TCGA-BRCA.cdcbf3a0-b1eb-4a63-b669-f7a6438c6902.ascat2.allelic_specific.seg",
+      "log2_cn": 6.539158811108031,
+      "size_bp": 1916898,
+      "score": 12.534900446695362
+    },
+    {
+      "region": "chr7:53539712-54349343",
+      "sample": "TCGA-BRCA.752855b4-0b2c-4e89-b11f-f4e52d40c45f.ascat2.allelic_specific.seg",
+      "log2_cn": 6.523561956057013,
+      "size_bp": 809631,
+      "score": 5.281677990044395
+    },
+    {
+      "region": "chr6:131113585-132486815",
+      "sample": "468edab3-0e8c-4ff8-abb6-7aeac670a729.wgs.ASCAT.copy_number_variation.seg",
+      "log2_cn": 6.507794640198696,
+      "size_bp": 1373230,
+      "score": 8.936698833760056
+    },
+    {
+      "region": "chr8:39135898-39314508",
+      "sample": "TCGA-BRCA.818dbfb5-8c4a-44d1-a44d-6cb138dadca6.ascat2.allelic_specific.seg",
+      "log2_cn": 6.491853096329675,
+      "size_bp": 178610,
+      "score": 1.1595098815354432
+    },
+    {
+      "region": "chr9:65193579-65306409",
+      "sample": "029d2347-1533-4bb7-99c6-69122a160143.wgs.ASCAT.copy_number_variation.seg",
+      "log2_cn": 6.459431618637297,
+      "size_bp": 112830,
+      "score": 0.7288176695308463
+    }
+  ],
+  "oncogene_amplification_counts": {
+    "EGFR": 818,
+    "MYC": 1258,
+    "CDK4": 808,
+    "CCND1": 482,
+    "ERBB2": 597,
+    "AURKA": 606
+  },
+  "label_status": "is_ecdna=None for ALL real-data amplicons (no FISH labels); real-data labeled AUROC NOT claimed",
+  "synthetic_labeled_reference": {
+    "auroc": 0.9930555555555555,
+    "accuracy": 0.9583333333333334,
+    "f1": 0.9565217391304348,
+    "n": 120
+  }
+}

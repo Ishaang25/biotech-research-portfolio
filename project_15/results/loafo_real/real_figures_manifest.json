@@ -1,0 +1,17 @@
+{
+  "model": "MHCflurry MHCflurry pre-trained pan Class-I (v2.5.37)",
+  "label": "real-data cross-prediction (MHCflurry vs NetMHCpan-4.0 eluted ligand)",
+  "n_families_benchmarked": 45,
+  "n_families_skipped": 7,
+  "pooled_auroc": 0.9871289070460644,
+  "common_vs_rare": {
+    "common_fam_auroc_mean": 0.9858578618836191,
+    "rare_fam_auroc_mean": null,
+    "n_common": 45,
+    "n_rare": 0
+  },
+  "figures": {
+    "fig_family_auroc_ladder.png": "per-family AUROC ladder, rare families red",
+    "fig_family_auroc_by_size.png": "AUROC vs family size"
+  }
+}

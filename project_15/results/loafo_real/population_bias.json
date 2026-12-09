@@ -1,0 +1,86 @@
+{
+  "n_families_with_freq_and_auroc": 45,
+  "families_missing_from_af_db": [],
+  "spearman_freq_mean_vs_auroc": {
+    "rho": -0.2111,
+    "p": 0.16399050810106508,
+    "n": 45
+  },
+  "spearman_per_population": {
+    "AFR": {
+      "rho": -0.0504,
+      "p": 0.7423307598091609
+    },
+    "EAS": {
+      "rho": -0.259,
+      "p": 0.08576795169874377
+    },
+    "EUR": {
+      "rho": -0.208,
+      "p": 0.1702688792205504
+    },
+    "SAS": {
+      "rho": -0.258,
+      "p": 0.08709619851554827
+    },
+    "AMR": {
+      "rho": -0.1663,
+      "p": 0.2750019783932522
+    }
+  },
+  "most_frequent_families": [
+    {
+      "family": "HLA-C07",
+      "freq_mean": 0.23099382652624784,
+      "auroc": 0.9825846153846154
+    },
+    {
+      "family": "HLA-C04",
+      "freq_mean": 0.13140597294467285,
+      "auroc": 0.9975972222222222
+    },
+    {
+      "family": "HLA-C06",
+      "freq_mean": 0.11794944434907481,
+      "auroc": 0.9725070422535211
+    },
+    {
+      "family": "HLA-B35",
+      "freq_mean": 0.11291886909776978,
+      "auroc": 0.970102564102564
+    },
+    {
+      "family": "HLA-A01",
+      "freq_mean": 0.10584833253221611,
+      "auroc": 0.9838787878787879
+    }
+  ],
+  "least_frequent_families": [
+    {
+      "family": "HLA-B73",
+      "freq_mean": 0.0013701718493409798,
+      "auroc": 0.998943396226415
+    },
+    {
+      "family": "HLA-B47",
+      "freq_mean": 0.005035141590917438,
+      "auroc": 0.9763574660633484
+    },
+    {
+      "family": "HLA-B54",
+      "freq_mean": 0.006966481884801786,
+      "auroc": 0.991920792079208
+    },
+    {
+      "family": "HLA-B56",
+      "freq_mean": 0.008707248716902875,
+      "auroc": 0.9985013774104683
+    },
+    {
+      "family": "HLA-B37",
+      "freq_mean": 0.010787572914965238,
+      "auroc": 0.9852571506216455
+    }
+  ],
+  "interpretation": "Spearman between family-level mean HLA frequency (IGMM AF database, 5 populations, averaged) and MHCflurry per-family AUROC on the NetMHCpan-4.0 eluted-ligand set. Association only: a significant rho would mean AUROC tracks family popularity; it is NOT evidence that under-represented populations cause the drop. n=45 families."
+}

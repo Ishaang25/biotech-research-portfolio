@@ -1,0 +1,13 @@
+{
+  "MHCflurry": {
+    "available": true,
+    "reason": null,
+    "version": "2.5.37",
+    "ic50_nm": [
+      91.3,
+      2297.6,
+      35.3
+    ]
+  },
+  "updated": "2026-12-09"
+}

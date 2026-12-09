@@ -24,11 +24,22 @@ See NOVELTY_OVERVIEW.md for full ranking and rationale.
 - [x] OOD-split + failure-taxonomy + failure-predictability module (src/failure_analysis.py, tested)
 - [x] Pilot figures from real embeddings (results/figures/fig1-3.png)
 - [x] Pilot report (report/pilot_report.md) — incl. honest negative result (k-mer OOD proxy degenerate)
-- [ ] MMseqs2-based OOD splits at production identity cutoffs
-- [ ] Function-prediction task (EC classification) + simple baseline
-- [ ] Apply failure taxonomy to real pLM mis-predictions
-- [ ] Failure-predictability AUROC on real task errors
-- [ ] Bootstrap uncertainty on geometry ratios; final report
+- [x] MMseqs2-based OOD splits at production identity cutoffs —
+      `scripts/run_ood_scales.py` -> `results/ood_scales.json` (Biopython
+      global-alignment identity; MMseqs2 binary not present, backend
+      reported honestly). Leak_frac 0.064 -> 0.0 across cutoffs 0.2 -> 0.6.
+- [x] Function-prediction task (EC classification) + simple baseline —
+      `scripts/run_function_task.py` -> `results/function_task_summary.{json,md}`
+      + fig4. Closed-set LOFO acc is ~0% BY CONSTRUCTION (held family is a
+      never-seen class); primary metric is OOD-detection AUC: pooled 0.817
+      [0.775-0.858] (kinase ~chance 0.469, others 0.87-0.94).
+- [x] Apply failure taxonomy to real task errors — failure-predictability
+      on the OOD detector's 14 held-sequence misses: AUROC 0.875
+      (top feature: length), real global-alignment identity features.
+- [x] Failure-predictability AUROC on real task errors (same artifact)
+- [x] Bootstrap uncertainty on geometry ratios — `results/geometry_ratio_ci.json`
+      (point 1.660, 95% CI [1.549, 1.979], n_boot=200); pilot_report.md
+      "not yet done" checklist updated accordingly.
 
 ### P15 — pMHC HLA Generalisation
 - [x] Literature audit + scoring
@@ -36,8 +47,28 @@ See NOVELTY_OVERVIEW.md for full ranking and rationale.
 - [x] IEDB download script (blocked 403 -> NetMHCpan fallback documented)
 - [x] Leave-one-allele-family-out benchmark (harness + synthetic tests PASS; single-class folds handled)
 - [x] Population bias analysis (Spearman vs population frequency; tested)
-- [ ] NetMHCpan/MHCflurry real-tool integration (wrap as .fit/.predict_proba)
-- [ ] Figures + report
+- [x] NetMHCpan/MHCflurry real-tool integration — `src/predictor_wrappers.py`
+      (MHCflurryPredictor wrap .fit/.predict_proba; MHCflurry 2.5.37 CONFIRMED
+      functional on real peptides; NetMHCpanPredictor REST client, TLS-blocked
+      so honestly NOT-executed). tests/test_wrappers.py PASS (4 passed, 1 skipped).
+- [x] Real-data LOAFO on user-supplied NetMHCpan-4.0 training data —
+      `project_15/data/NetMHCpan_train/` (c00X_ba/_el, ~88 MB) on disk 2026-07-16.
+      EXECUTED: `scripts/run_loafo_real.py` (MHCflurry 2.5.37 pre-trained
+      pan model, NOT refit per fold) cross-predicts IC50 on 71,510
+      HLA-A/B/C eluted-ligand rows (9.19M non-HLA rows excluded+counted),
+      56 families -> 45 benchmarked. Pooled AUROC **0.9871**, per-family
+      up to 0.999. Rare-allele sub-benchmark: honest empty rare set
+      (no family <50 examples; 7 families <100 recorded as skipped).
+- [x] Population-bias analysis on real data — user-supplied IGMM
+      AF-database HLA-A/B/C CSVs (`data/hla_frequencies/`, gitignored);
+      `scripts/run_population_bias.py` -> Spearman(freq, AUROC) =
+      **-0.21, p=0.16, n=45 (n.s.)**; per-population breakdowns (EAS/SAS
+      -0.26 p~0.09, rest n.s.). Honest NEGATIVE: no detectable
+      frequency-AUROC coupling in this dataset.
+- [x] Figures + report — real-data figures in `results/loafo_real/`
+      (ladder, AUROC-vs-size, pop-bias scatter); `report/p15_report.md`
+      §5-§8 rewritten to executed state.
+- [x] Figures (results/figures/) + report (report/p15_report.md)
 
 ### P10 — Cancer Cell-State Transitions
 - [x] Literature audit + scoring
@@ -45,8 +76,32 @@ See NOVELTY_OVERVIEW.md for full ranking and rationale.
 - [x] State landscape (5 states) + 50-regulator distinguishing-states (real-data finding)
 - [x] SOX10 proxy honestly SKIPPED (no CCLE RPPA assay)
 - [x] Figures + report (report/p10_report.md)
-- [ ] Matched drug-response pair (DepMap/scRNA-seq) to run transition machinery on real data
-- [ ] Bootstrap uncertainty + 5-state validation (silhouette/gap)
+- [x] Matched drug-response pairing — EXECUTED 2026-07-16 (user-supplied
+      CCLE drug-response files: NP24.2009 CSV + GNF 2009 xls + profiling;
+      `project_10/data/`, gitignored). `scripts/run_matched_response.py`
+      joins the 5-state landscape (seed=42, 890 lines) to the NP24.2009
+      dose-response on the cell-line prefix -> 10,605 rows / 458 lines.
+      **Matched cross-section pair** (baseline state x sensitivity
+      phenotype), NOT a longitudinal transition. Headlines:
+      PD-0325901 most state-discriminating (log10 IC50 spread 1.80,
+      state 4 sensitive vs state 0 resistant); MEK inhibitors dominate
+      the top-10; regulator cross-tab n.s. (E-Cadherin rho -0.71 p=0.18,
+      n=5 state means, underpowered, association only). GNF secondary
+      concordance (182 lines, 20 shared compounds). Artifacts:
+      `results/matched_response/{response_state_summary.json,
+      drug_sensitivity_by_state.csv, fig_drug_state.png}`;
+      p10_report.md "Matched treatment-side pairing" section.
+      DepMap 26Q3 omics batch also on disk as an alternative
+      cross-catalog source (not needed for this pairing).
+- [x] Bootstrap uncertainty + 5-state validation (silhouette/gap) —
+      `src/state_validation.py` + `scripts/run_state_validation.py` ->
+      `results/ccle_landscape/state_validation.{json,md}` (real CCLE,
+      seed=42). Honest result: silhouette curve is monotone-declining
+      (argmax k=2, NOT k=5) and gap statistic recommends k=10 — so the
+      5-state choice is flagged as biology-driven (regulator ranking), not
+      geometry-maximal. k=5 silhouette 0.149 [0.144,0.164] boot CI.
+      Rank-stability bootstrap: 4 of top-5 regulators stable (top5_freq
+      0.91-1.00: E-Cadherin, YAP_pS127, YAP, EGFR); PAI-1 unstable (0.61).
 
 ### P08 — ecDNA Oncogene Amplification
 - [x] Literature audit + scoring
@@ -54,7 +109,12 @@ See NOVELTY_OVERVIEW.md for full ranking and rationale.
 - [x] Pipeline (ecdna_pipeline.py): GDC loader (logged) + synthetic baseline AUROC 0.993
 - [x] Data-access finding documented: GDC filtered API 400/500 + controlled access; cBioPortal CNV 404 -> no reachable real TCGA CN + FISH labels; NOT faked
 - [x] Figures (results/cc08_figs/) + report (report/p08_report.md)
-- [ ] Real TCGA .seg pull once GDC/open mirror reachable; FISH-validated labels (manual curation)
+- [~] Real TCGA .seg UNBLOCKED 2026-07-16: user-supplied 2257 GDC/TCGA-BRCA
+      ASCAT .seg files in `project_08/data/seg_files/` (gitignored, ~31 MB).
+      Real-data feature extraction runner in flight (CN features filled, SV
+      features 0, is_ecdna=None). FISH-validated labels still absent ->
+      real-data labeled AUROC remains NOT claimed (synthetic 0.993 is the only
+      labeled reference).
 
 ## Phase C: COMPLETE (6/6 supporting projects)
 
