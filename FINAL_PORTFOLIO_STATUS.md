@@ -71,7 +71,12 @@ completed study.
   −0.33 … S4 −1.32.
 - **Limits (stated).** Matched **cross-section, NOT a longitudinal
   transition**; SOX10 proxy honestly skipped (no CCLE RPPA assay);
-  ENSG marker symbols unmapped (no GTF/gene-symbol source on disk).
+  ENSG marker symbols unmapped (no GTF/gene-symbol source on disk;
+  precise versioned-source data requirement written in the report).
+  Primary figure `fig_drug_state.png` is the **censor-aware** heatmap
+  (uncensored medians; FDR-significant cells boxed); the all-rows
+  figure survives only at
+  `archived/fig_drug_state_ALLROWS_SUPERSEDED.png`.
 - **Open.** A genuine longitudinal baseline/treated pair; symbol mapping.
 
 ### P08 — ecDNA amplicon feature extraction (83/100)
@@ -163,10 +168,12 @@ in its own report; nothing here is a validated finding.
 
 ## Whole-repo test status
 
-Timestamped log: `results/test_suite_20261210_110107.log` (runner:
+Timestamped log: `results/test_suite_20261210_113259.log` (runner:
 `python scripts/run_all_tests.py` from the portfolio root, 2026-12-10;
-re-run after the P15 strict-dedup ablation; earlier snapshot
-`results/test_suite_20261209_221626.log` kept in history).
+re-run after the P15 strict-dedup ablation and the P10 censor-aware
+figure; earlier snapshots `results/test_suite_20261210_110107.log` and
+`results/test_suite_20261209_221626.log` kept in history with identical
+totals).
 Result: **20 projects — 10 passed, 10 exploratory skipped (no test
 suites by design), 0 failed; 103 tests passed + 1 documented skip
 (NetMHCpan REST TLS-blocked).** Per suite: P04 6, P05 8, P08 13, P09 6,

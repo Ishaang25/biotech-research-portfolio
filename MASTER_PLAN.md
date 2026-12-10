@@ -113,14 +113,19 @@ See NOVELTY_OVERVIEW.md for full ranking and rationale.
       joins the 5-state landscape (seed=42, 890 lines) to the NP24.2009
       dose-response on the cell-line prefix -> 10,605 rows / 458 lines.
       **Matched cross-section pair** (baseline state x sensitivity
-      phenotype), NOT a longitudinal transition. Headlines:
+      phenotype), NOT a longitudinal transition. Headlines AT THAT
+      RUN (all-rows medians, since superseded by the censor-aware
+      numbers in the 2026-12-09 bullet below -- quote those instead):
       PD-0325901 most state-discriminating (log10 IC50 spread 1.80,
       state 4 sensitive vs state 0 resistant); MEK inhibitors dominate
       the top-10; regulator cross-tab n.s. (E-Cadherin rho -0.71 p=0.18,
       n=5 state means, underpowered, association only). GNF secondary
       concordance (182 lines, 20 shared compounds). Artifacts:
       `results/matched_response/{response_state_summary.json,
-      drug_sensitivity_by_state.csv, fig_drug_state.png}`;
+      drug_sensitivity_by_state.csv}`; the all-rows figure from this run
+      is now archived as
+      `archived/fig_drug_state_ALLROWS_SUPERSEDED.png` (the primary
+      `fig_drug_state.png` is produced by the censor-aware runner below).
       p10_report.md "Matched treatment-side pairing" section.
       DepMap 26Q3 omics batch also on disk as an alternative
       cross-catalog source (not needed for this pairing).
@@ -147,10 +152,17 @@ See NOVELTY_OVERVIEW.md for full ranking and rationale.
       medians S0 -0.33, S1 +0.09, S2 -0.62, S3 -1.13, S4 -1.32;
       censor-corrected spread 1.41 (vs ceiling-dominated 1.80 all-rows). Join validated: 458/504
       lines join, 46 unmatched, 0 duplicate compound x line x dose rows.
-      Framing unchanged: matched cross-sectional state x sensitivity, NOT
-      a longitudinal transition. Marker-gene symbol mapping still open
-      (no GTF/gene-symbol source on disk; expression artifacts are
-      ENSG-keyed) -- left honestly open.
+      The runner now writes the primary
+      `results/matched_response/fig_drug_state.png` (censor-aware
+      heatmap: uncensored medians, FDR-significant cells boxed); the
+      original all-rows figure is retained only at
+      `archived/fig_drug_state_ALLROWS_SUPERSEDED.png` (2026-12-09 QC
+      pass; `run_matched_response.py` no longer writes the primary
+      figure). Framing unchanged: matched cross-sectional state x
+      sensitivity, NOT a longitudinal transition. Marker-gene symbol
+      mapping still open (no GTF/gene-symbol source on disk; expression
+      artifacts are ENSG-keyed; precise versioned-source data requirement
+      written in p10_report.md) -- left honestly open.
 
 ### P08 — ecDNA Oncogene Amplification
 - [x] Literature audit + scoring
@@ -240,14 +252,15 @@ degenerate readout).
       --cached` needed.
 - [x] LEARNING_LOG.md per project — 20/20 present (all projects)
 - [x] Whole-repo test suite runs clean from portfolio root: current
-      snapshot **2026-12-10** (`results/test_suite_20261210_110107.log`,
-      re-run after the P15 strict-dedup ablation): 20 projects -> 10
-      passed, 10 exploratory skipped (no test suites by design), 0
-      failed; 103 tests passed + 1 documented skip (NetMHCpan REST
-      TLS-blocked). Earlier snapshot **2026-12-09**
-      (`results/test_suite_20261209_221626.log`, identical totals). Even
-      earlier: pre-unblock "51 passed", unblock-day 2026-07-16 "P08 13,
-      P10 10, P15 20+1 skip".
+      snapshot **2026-12-10** (`results/test_suite_20261210_113259.log`,
+      re-run after the P15 strict-dedup ablation + P10 censor-aware
+      figure): 20 projects -> 10 passed, 10 exploratory skipped (no
+      test suites by design), 0 failed; 103 tests passed + 1 documented
+      skip (NetMHCpan REST TLS-blocked). Earlier snapshots: 2026-12-09
+      (`results/test_suite_20261209_221626.log`) and
+      2026-12-10 11:01 (`results/test_suite_20261210_110107.log`),
+      identical totals; even earlier pre-unblock "51 passed",
+      unblock-day 2026-07-16 "P08 13, P10 10, P15 20+1 skip".
 - [x] FINAL_PORTFOLIO_STATUS.md — one-page status record for all 20
       projects (flagship/supporting/exploratory tiers kept; every number
       maps to an on-disk artifact; open items + the single pending user

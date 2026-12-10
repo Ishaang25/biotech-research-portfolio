@@ -139,6 +139,11 @@ new regulatory circuit.
   compounds are MEK inhibitors: PD-0325901 median log10 IC50 spread
   1.798 across states (state 4 more sensitive than state 0, n=458),
   AZD6244 1.030, Topotecan 0.958, 17-AAG 0.818, Irinotecan 0.776.
+  **These all-rows medians are SUPERSEDED (2026-12-09):** ~55% of the
+  IC50 rows sit at the per-row dose ceiling (right-censored), so they are
+  ceiling-dominated. The censor-aware medians and the primary figure are
+  in §6 below; the all-rows figure now lives only at
+  `results/matched_response/archived/fig_drug_state_ALLROWS_SUPERSEDED.png`.
 - Regulator cross-tab vs the PD-0325901 state contrast for the top-5
   landscape regulators: n=5, E-Cadherin rho=-0.71 p=0.18. Flagged
   explicitly as an underpowered ASSOCIATION on 5 state means - not
@@ -146,3 +151,37 @@ new regulatory circuit.
   cross-section; that limit is stated in the summary JSON's
   honest_scope field, not claimed away).
 - Test suite: 10/10 green.
+
+## 6. Execution log - censor-aware matched-response analysis (2026-12-09, audit-driven)
+
+- `scripts/run_matched_response_censored.py` -> `results/matched_response/response_state_censored.json`.
+  The key trap from §5 (IC50 capped at 1e-6 so censored rows stay
+  finite in log10) turned out to matter a lot more than the 2026-07-16
+  read: **5,842 of 10,605 rows (0.551) equal the row's own dose ceiling**
+  (last element of `Doses (uM)`; most rows top out at 8.0 µM), so they
+  are RIGHT-CENSORED lower bounds, not measured IC50s. The §5 all-rows
+  medians (incl. the PD-0325901 spread 1.798) are therefore ceiling-
+  dominated and are superseded.
+- Censor-aware contrasts: Mann-Whitney one-vs-rest on **uncensored**
+  log10 IC50 only, per compound x state; 120 contrasts, 14 skipped
+  (too few uncensored values - listed in the JSON), Benjamini-Hochberg
+  FDR over the 106 valid -> **46/106 FDR-significant**; rank-biserial r
+  as the effect size. PD-0325901 uncensored state medians S0 -0.33, S1
+  +0.09, S2 -0.62, S3 -1.13, S4 -1.32; censor-corrected spread 1.41
+  (S4 vs S1) vs the ceiling-dominated 1.80 all-rows spread. Join
+  validated: 458/504 lines matched, 46 unmatched, 0 duplicate
+  compound x line x dose rows. Framing unchanged: matched cross-section,
+  NOT a longitudinal transition.
+- **Figure superseded on purpose (2026-12-09 QC pass).** The primary
+  `results/matched_response/fig_drug_state.png` is now written by
+  `run_matched_response_censored.py`: same 26-compound x 5-state
+  heatmap, cells = UNCENSORED medians, FDR-significant cells boxed. The
+  original all-rows figure is retained only at
+  `archived/fig_drug_state_ALLROWS_SUPERSEDED.png`; re-running
+  `run_matched_response.py` refreshes that archived copy and no longer
+  writes the primary figure.
+- Marker-gene symbol mapping left honestly open with a precise data
+  requirement (versioned pinned Ensembl/GENCODE ENSG->symbol table; see
+  p10_report.md "Not yet done").
+- Test suite: 10/10 green (P10 suite unchanged; the censored runner's
+  outputs are exercised by the whole-repo test log).

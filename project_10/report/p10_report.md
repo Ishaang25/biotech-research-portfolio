@@ -66,8 +66,13 @@ supplied.
 ```
 python scripts/run_ccle_landscape.py   # -> results/ccle_landscape/
    (expressions + RPPA already on disk; no network needed)
-python scripts/run_matched_response.py            # -> results/matched_response/
-python scripts/run_matched_response_censored.py    # censor-aware, FDR + effect sizes
+python scripts/run_matched_response.py            # -> response_state_summary.json +
+                                                  #   drug_sensitivity_by_state.csv
+                                                  #   (primary figure NO LONGER written;
+                                                  #   re-run refreshes the archived all-rows copy)
+python scripts/run_matched_response_censored.py    # -> response_state_censored.json +
+                                                  #   the primary fig_drug_state.png
+                                                  #   (censor-aware, FDR + effect sizes)
 python scripts/run_state_validation.py            # -> results/ccle_landscape/state_validation.{json,md}
 python -m pytest tests/ -q             # synthetic transition tests + all P10 tests
 ```
@@ -76,7 +81,9 @@ Artifacts: `results/ccle_landscape/{regulator_state_scores.csv,
 top_marker_genes.csv, landscape_summary.json, cellline_states.csv,
 state_validation.json, state_validation.md, figures/}` and
 `results/matched_response/{response_state_summary.json,
-response_state_censored.json, drug_sensitivity_by_state.csv}`.
+response_state_censored.json, drug_sensitivity_by_state.csv,
+fig_drug_state.png (censor-aware primary),
+archived/fig_drug_state_ALLROWS_SUPERSEDED.png (archived all-rows copy)}`.
 
 ## Not yet done
 
@@ -193,6 +200,20 @@ compound x state, Benjamini-Hochberg FDR, with rank-biserial effect sizes:
 The framing is unchanged and stated in the artifact: this is a **matched
 cross-sectional cell-line state x sensitivity** association, not a
 longitudinal pre/post-treatment transition.
+
+**Figure (regenerated censor-aware, 2026-12-09).** The primary figure
+`results/matched_response/fig_drug_state.png` is now produced by
+`run_matched_response_censored.py`: the same 26-compound x 5-state
+heatmap, but every cell is the **uncensored** median log10 IC50, the
+BH-FDR-significant one-vs-rest contrasts (46 of 106 valid) are boxed,
+and the per-cell censor fractions and the 14 skipped contrasts live in
+`response_state_censored.json`. The original all-rows figure is retained
+only at the explicitly archival path
+`results/matched_response/archived/fig_drug_state_ALLROWS_SUPERSEDED.png`
+(a re-run of `run_matched_response.py` refreshes that archived copy; it
+no longer writes the primary figure), and the original "PD-0325901
+spread 1.798" number it shows is the ceiling-dominated one superseded
+above.
 
 **Multiple-testing + effect sizes.** Both are now attached to every
 contrast in the JSON (BH-FDR q-value + rank-biserial); no uncorrected p

@@ -29,6 +29,14 @@ Output (results/matched_response/):
                                 only, flagged, not a causal claim).
   drug_sensitivity_by_state.csv state x compound matrix of median log10 IC50
   fig_drug_state.png            sensitivity-contrast heatmap
+                                **SUPERSEDED**: the all-rows medians here
+                                ignore the 0.551 right-censored rows, so
+                                this run no longer writes the primary
+                                figure. Re-run it and move the file to
+                                results/matched_response/archived/
+                                fig_drug_state_ALLROWS_SUPERSEDED.png.
+                                The censor-aware primary figure is produced
+                                by scripts/run_matched_response_censored.py.
 
 Honesty notes kept in every artifact:
   * CCLE is a cross-section: this is a matched *cross-section* pair
@@ -243,6 +251,11 @@ def main():
           if "gnf_lines_joined_to_landscape" in gnf_block
           else gnf_block.get("status"))
     # ---- figure: state x compound log10 IC50 heatmap ------------------
+    # SUPERSEDED: the all-rows medians ignore the right-censored rows, so
+    # this figure is archived-only. The censor-aware primary figure is
+    # written by scripts/run_matched_response_censored.py. Re-running this
+    # script refreshes the archived copy; it must not write the primary
+    # fig_drug_state.png.
     try:
         import matplotlib
         matplotlib.use("Agg")
@@ -263,15 +276,23 @@ def main():
                     ax.text(j, i, "%.1f" % v, ha="center", va="center",
                             fontsize=6,
                             color="white" if v > mat.max() * 0.6 else "k")
-        ax.set_title("Median log10 IC50 (uM) by expression state and "
-                     "compound -- CCLE NP24.2009 matched cross-section "
-                     "pair (not a longitudinal transition)", fontsize=10)
+        ax.set_title("ALL-ROWS (SUPERSEDED): median log10 IC50 (uM) by "
+                     "expression state and compound -- CCLE NP24.2009 "
+                     "matched cross-section pair (not a longitudinal "
+                     "transition). Ceiling-dominated; superseded by the "
+                     "censor-aware figure from "
+                     "run_matched_response_censored.py", fontsize=10)
         fig.colorbar(im, ax=ax, fraction=0.046, pad=0.04,
                      label="log10 IC50 (uM); higher = more resistant")
         fig.tight_layout()
-        fig.savefig(OUT / "fig_drug_state.png", dpi=150)
+        archived_dir = OUT / "archived"
+        archived_dir.mkdir(parents=True, exist_ok=True)
+        fig.savefig(archived_dir / "fig_drug_state_ALLROWS_SUPERSEDED.png",
+                    dpi=150)
         plt.close(fig)
-        print("WROTE", OUT / "fig_drug_state.png")
+        print("WROTE", archived_dir /
+              "fig_drug_state_ALLROWS_SUPERSEDED.png (archived, "
+              "superseded)")
     except Exception as e:
         print("figure step skipped:", type(e).__name__, e)
 

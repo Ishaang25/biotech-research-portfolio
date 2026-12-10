@@ -2985,5 +2985,10 @@
     "3": 1518,
     "4": 572
   },
-  "honest_scope": "matched cross-section pair (baseline state x sensitivity in the same lines), not a longitudinal transition; censor-aware medians are the only sensitivity medians that should be quoted as resistance claims"
+  "honest_scope": "matched cross-section pair (baseline state x sensitivity in the same lines), not a longitudinal transition; censor-aware medians are the only sensitivity medians that should be quoted as resistance claims",
+  "figure": {
+    "path": "fig_drug_state.png",
+    "basis": "censor-aware: medians over UNCENSORED log10 IC50 only; boxes = BH-FDR-significant one-vs-rest contrasts; replaces the all-rows figure now archived at archived/fig_drug_state_ALLROWS_SUPERSEDED.png",
+    "status": "ok"
+  }
 }

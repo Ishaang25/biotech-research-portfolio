@@ -32,6 +32,10 @@ Also validates the join mechanics the audit asked for:
    - drug-unit check: IC50 is uM, log10-transformed for contrasts
 
 Output: results/matched_response/response_state_censored.json
+        results/matched_response/fig_drug_state.png (censor-aware
+        state x compound heatmap; supersedes the original all-rows
+        figure, retained at
+        results/matched_response/archived/fig_drug_state_ALLROWS_SUPERSEDED.png)
 Side artifact: results/ccle_landscape/cellline_states.csv
    (cell-line -> KMeans state, seed=42, top-5000-variance genes; the same
     labels run_matched_response.py reproduces on the fly -- persisted so
@@ -279,10 +283,82 @@ def main():
                         "are the only sensitivity medians that should be "
                         "quoted as resistance claims",
     }
+    # ---- figure: state x compound UNcensored median log10 IC50 heatmap --
+    # Mirrors the original run_matched_response.py figure, but built from
+    # the CENSOR-AWARE numbers: medians over uncensored IC50 only, censor
+    # fraction annotated, and the FDR-significant state contrasts marked.
+    # Writes the primary fig_drug_state.png (replacing the all-rows
+    # figure, which is retained as archived/fig_drug_state_ALLROWS_SUPERSEDED.png).
+    fig_status = "ok"
+    try:
+        import matplotlib
+        matplotlib.use("Agg")
+        import matplotlib.pyplot as plt
+        import numpy as _np
+
+        mat = cell_df.pivot(index="compound", columns="state",
+                            values="median_log10ic50_uncensored").values \
+            .astype(float)
+        # FDR-significant (compound, state) cells for annotation
+        sig_cells = set()
+        fdr_rows = test_df[test_df.get("significant_fdr_005",
+                                       pd.Series(dtype=bool)).fillna(False)]
+        for r in fdr_rows.itertuples(index=False):
+            sig_cells.add((r.compound, r.state))
+
+        fig, ax = plt.subplots(figsize=(9, max(3.5, 0.32 * len(mat) + 1.5)))
+        im = ax.imshow(mat, aspect="auto", cmap="RdYlGn_r")
+        ax.set_xticks(range(N_STATES))
+        ax.set_xticklabels(["state %d" % s for s in range(N_STATES)],
+                           fontsize=9)
+        ax.set_yticks(range(len(compounds)))
+        ax.set_yticklabels(compounds, fontsize=8)
+        for i, comp in enumerate(compounds):
+            for s in range(N_STATES):
+                v = mat[i, s]
+                if _np.isfinite(v):
+                    ax.text(s, i, "%.1f" % v, ha="center", va="center",
+                            fontsize=6,
+                            color="white" if v > mat.max() * 0.6 else "k")
+                if (comp, s) in sig_cells:
+                    ax.add_patch(plt.Rectangle((s - 0.5, i - 0.5), 1, 1,
+                                                fill=False, edgecolor="k",
+                                                lw=1.5))
+        n_sig = int(test_df.get("significant_fdr_005",
+                                pd.Series(dtype=bool)).fillna(False).sum())
+        ax.set_title(
+            "Censor-aware: median log10 IC50 (uM) over UNCENSORED values "
+            "by expression state x compound -- CCLE NP24.2009 matched "
+            "cross-section (not a longitudinal transition). Cell = "
+            "uncensored median; per-cell censor fractions and skipped "
+            "contrasts are in response_state_censored.json. Boxed cells = "
+            "BH-FDR-significant one-vs-rest Mann-Whitney contrasts "
+            "(%d of %d valid). Supersedes the all-rows figure "
+            "(archived/fig_drug_state_ALLROWS_SUPERSEDED.png)."
+            % (n_sig, int(m)),
+            fontsize=8)
+        fig.colorbar(im, ax=ax, fraction=0.046, pad=0.04,
+                     label="median log10 IC50 (uM), uncensored rows; "
+                           "lower = more sensitive")
+        fig.tight_layout()
+        fig.savefig(OUT / "fig_drug_state.png", dpi=150)
+        plt.close(fig)
+    except Exception as e:
+        fig_status = "skipped: %s %s" % (type(e).__name__, e)
+
+    summary["figure"] = {
+        "path": "fig_drug_state.png",
+        "basis": "censor-aware: medians over UNCENSORED log10 IC50 only; "
+                 "boxes = BH-FDR-significant one-vs-rest contrasts; "
+                 "replaces the all-rows figure now archived at "
+                 "archived/fig_drug_state_ALLROWS_SUPERSEDED.png",
+        "status": fig_status,
+    }
     OUT.mkdir(parents=True, exist_ok=True)
     outp = OUT / "response_state_censored.json"
     outp.write_text(json.dumps(summary, indent=2))
     print("WROTE", outp)
+    print("figure:", fig_status, "->", OUT / "fig_drug_state.png")
     print("matched lines: %d / unmatched %d / dup rows %d"
           % (n_lines_matched, n_lines_unmatched, dup))
     print("overall censor frac: %.3f" % summary["censoring"]
