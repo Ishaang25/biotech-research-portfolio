@@ -71,7 +71,16 @@ python scripts/run_real_seg_sample.py  # -> results/real_seg_sample_summary.json
 - [ ] A strong non-linear baseline (gradient boosting) vs the logistic baseline
 - [ ] Cross-cancer generalisation check (train BRCA, test across TCGA panels)
 
-## Data-access re-verification (2026-07-16)
+## Data-access re-verification (2026-07-16) — historical snapshot, superseded
+
+> **Historical note.** This section records the GDC/cBioPortal re-probe as
+> run on 2026-07-16, *before* the real-data unblock. It is superseded by
+> the two sections below it: the user-supplied 2,257 `.seg` files (2026-07-16
+> unblock) and the sample-level/GRCh38/label-access work (2026-12-09).
+> Its conclusion that "the real-data path remains blocked" is true only for
+> that date; the current, final state is *real-data feature extraction
+> complete, supervised ecDNA validation externally blocked on FISH/long-read
+> labels* (see the sample-level section and `future_label_protocol`).
 
 Re-checked both real-data paths, mirroring `src/ecdna_pipeline.py::fetch_gdc_seg_manifest`
 exactly (same GDC files-API filter + fields). All runs from this environment, 2026-07-16.

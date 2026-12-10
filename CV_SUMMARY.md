@@ -34,17 +34,23 @@ biological discovery).
   superseded. NOT a longitudinal transition (stated in every artifact);
   SOX10 proxy honestly skipped (no CCLE RPPA assay); ENSG symbol mapping
   left open.
-- **P15 — pMHC / HLA generalisation.** Left-one-allele-family-out
-  evaluation of MHCflurry 2.5.37 (pre-trained pan Class-I) on **71,510
-  real HLA eluted-ligand rows** (NetMHCpan-4.0 observed label):
-  cross-family pooled AUROC 0.9871 (45/52 families). Because the
-  pre-trained model has seen these families, I also built a
-  **leakage-controlled from-scratch LOAFO** (family-disjoint logistic on
-  422-d peptide features): pooled AUROC 0.8819 [0.8791, 0.8847]; the
-  0.987 -> 0.882 gap quantifies family exposure. Population-bias check
-  (family AUROC vs AF-database frequency): Spearman rho -0.21, p=0.16,
-  n.s. — a negative result kept, not fished. The IEDB 403 finding is
-  kept as a record.
+- **P15 — pMHC / HLA generalisation.** Cross-family evaluation of
+  MHCflurry 2.5.37 (pre-trained pan Class-I, *not* refit) on **71,510 real
+  HLA eluted-ligand rows** (NetMHCpan-4.0 observed label): pooled AUROC
+  0.9871 (45/52 families) — labeled a cross-family evaluation of a
+  pre-trained model, NOT strict leave-one-allele-family-out generalisation
+  (upstream weights likely saw these families). Because of that, I also
+  built the **leakage-controlled from-scratch LOAFO** (family-disjoint
+  logistic on 422-d peptide features, per-fold held-family assert): pooled
+  AUROC 0.8819 [0.8791, 0.8847]; a strict peptide-dedup ablation (0.8754
+  [0.8724, 0.8783]) confirms the conclusion; the time split is documented
+  as infeasible from this metadata (no date column; not simulated); the
+  <10-example rare-allele regime is a dataset limitation (min held-family
+  n_test = 130). Population-bias check (family AUROC vs AF-database
+  frequency): Spearman rho -0.21, p=0.16, n.s. — a negative result kept,
+  not fished. The claim is kept precise: the leakage-controlled result is a
+  family-disjoint logistic baseline, not equivalent to a modern pan-allele
+  model. The IEDB 403 finding is kept as a record.
 - **P08 — ecDNA oncogene amplification.** Extracted copy-number /
   amplicon features from **2,257 real TCGA-BRCA GDC ASCAT `.seg`
   files** (1,214 samples after UUID dedup; 1,188 with a candidate

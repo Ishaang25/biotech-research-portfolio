@@ -1,9 +1,11 @@
 # Project 13 — ESM-2 Pilot Report (Phase B, Milestone 1)
 
-**Status:** pilot complete on real UniProt sequences. This is a *computational*
-result on a 125-sequence sample (5 families × 25) — not a production benchmark.
-Production scale (MMseqs2 clustering, full-function prediction task, ESM-2 650M
-vs ESM-2 3B) is the next step.
+**Status:** pilot **complete and finalized** on real UniProt sequences.
+This is a *computational* result on a 125-sequence sample (5 families ×
+25) — not a production benchmark. Production-scale items (MMseqs2
+clustering, a larger sequence sample, ESM-2 650M vs 3B) are **optional
+scale-up, explicitly out of scope** for this pilot (see "Why this stays a
+pilot" and "Pilot scope" below), not pending work.
 
 ## What was done
 
@@ -57,12 +59,20 @@ accept MMseqs2's output directly.
 - Figures: `python scripts/make_pilot_figures.py` → `results/figures/`
 - Modules tested without weights: `python -m pytest tests/ -q` (20 tests)
 
-## What is NOT yet done (next, Phase B)
+## Pilot scope: what was done, and what is optional scale-up (not part of this pilot)
+
+The pilot is **finalized** as a completed 125-sequence unit of work. The
+four items below were all executed within pilot scope; the MMseqs2
+production-scale, 650M-vs-3B, and larger-sample items are **optional
+scale-up, explicitly out of scope** — they are recorded here so the
+boundary is unambiguous, not as pending work.
 
 - [x] MMseqs2-based OOD splits at production identity cutoffs — done in
       `scripts/run_ood_scales.py` → `results/ood_scales.json` (Biopython
       global-alignment identity; MMseqs2 binary not present, reported
       honestly). Leak_frac 0.064 → 0.0 across cutoffs 0.2 → 0.6.
+      *Optional scale-up:* the MMseqs2 clustering itself (binary absent) —
+      not executed, out of scope.
 - [x] A real function-prediction task scored against the OOD splits — done
       in `scripts/run_function_task.py` → `results/function_task_summary.{json,md}`.
       Closed-set LOFO accuracy is ~0% *by construction* (held family is a

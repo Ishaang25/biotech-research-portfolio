@@ -45,13 +45,13 @@ Anti-leakage measures (beyond the family split):
   as NaN, never crashes the benchmark.
 
 ### Data status (stated plainly)
-This project currently runs on **synthetic IEDB-like data** with a
-logistic-regression stand-in predictor. The real-data path - IEDB
-download plus NetMHCpan/MHCflurry wrappers exposing `.fit/.predict_proba` -
-is designed in `src/benchmark.py` but not yet executed: IEDB's programmatic
-download returned HTTP 403 in this environment, so no real predictor or
-real population-frequency table has been run. The passing tests validate
-the *protocol and its robustness*, not pMHC science.
+**Superseded (2026-12-09).** This note reflects the pre-unlock state. The
+real-data path HAS been executed: two primary results (MHCflurry 2.5.37
+cross-family eval, pooled AUROC 0.9871, §6; leakage-controlled from-scratch
+family-disjoint LOAFO, pooled AUROC 0.8819, see §7) plus a strict
+peptide-dedup ablation (0.8754, §7). The passing tests validate the
+*protocol and its robustness*; the §6/§7 execution logs record the real
+numbers.
 
 ## 3. The metrics: AUROC, AUPRC, Spearman
 
@@ -76,7 +76,9 @@ classification skill under class imbalance, and affinity ranking.
 Equity gap: families common in under-represented populations (African, East
 Asian, Indigenous cohorts) are exactly the rare families with the sparsest
 training data. `population_bias_analysis` joins per-family AUROC to a
-family-frequency table (1000 Genomes HLA or similar, not yet wired up) and
+family-frequency table — **wired up and executed 2026-07-16 on the
+IGMM AF-database HLA-A/B/C CSVs** (§6; result: rho = -0.21, p = 0.16,
+n.s. — an honest negative, kept) — and
 computes the Spearman correlation between family popularity and
 performance. A strong negative correlation is the signature of
 training-data bias - reported as an association, not a causal claim.
@@ -128,3 +130,36 @@ training-data bias - reported as an association, not a causal claim.
 - NetMHCpan's own REST endpoint remains intentionally not executed
   (TLS-blocked) - one test skipped by design.
 - Test suite: 20 passed, 1 skipped.
+
+## 7. Execution log - audit-driven completion (2026-12-09)
+
+- **Leakage-controlled from-scratch LOAFO** (audit-driven): the 0.9871
+  result above is a *cross-family evaluation of a pre-trained model* -
+  MHCflurry's upstream weights likely saw most of these families, so a
+  held family is unseen to the run but not to the model. The
+  leakage-controlled result is a transparent L2 logistic regression
+  (422-d: 20-d AA composition + length + 400-d 2-mer counts + family
+  ordinal), trained per fold on all NON-held families only, with a
+  per-fold assert that no held-family row leaks into training. Pooled
+  AUROC 0.8819 [0.8791, 0.8847], 45/52 families (7 single-class test
+  folds skipped and recorded); per-fold bootstrap CIs + prevalence in
+  `results/loafo_real/fromscratch_summary.json`. The 0.987 -> 0.882
+  gap quantifies the value of the pre-trained model's family exposure.
+- **Strict peptide-dedup ablation** (QC pass, same day): ran
+  `run_loafo_fromscratch.py --strict-peptide-dedup` (per-fold
+  n_dropped_dedup max 528, sum 10,307) -> pooled AUROC 0.8754
+  [0.8724, 0.8783] vs 0.8819 default. Cross-family peptide overlap costs
+  ~0.007; the leakage conclusion is unchanged. Artifact:
+  `results/loafo_real/fromscratch_strict_dedup_summary.json`.
+- **Time split: infeasible, documented not simulated.** No date/assay-
+  provenance column exists in any on-disk NetMHCpan-4.0 file (c00X_el/_ba:
+  3 fields; MHC_pseudo.dat, allelelist: 2 fields); the runner's
+  "time-split N/A" guard records this.
+- **Rare-allele (<10-example) regime: closed as a dataset limitation.**
+  After the 1500-row cap the smallest held family's test set is
+  n_test = 130; that fold cannot be built from this source.
+- **Precision of the claim (kept, never dropped):** the leakage-
+  controlled result is a family-disjoint logistic baseline - NOT
+  equivalent to a modern pan-allele model; it is a generalisation floor.
+- Test suite: 24 passed, 1 skipped (4 new tests in
+  `tests/test_fromscratch.py`).

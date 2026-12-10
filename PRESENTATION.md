@@ -45,11 +45,17 @@ repo; nothing here is claimed that was not run.
 - MHCflurry 2.5.37 cross-family evaluation on 71,510 real HLA
   eluted-ligand rows: pooled AUROC 0.9871 (45/52 families)
 - Leakage-controlled from-scratch LOAFO (family-disjoint, 422-d features):
-  pooled AUROC 0.8819 [0.8791, 0.8847] -- the gap quantifies family exposure
+  pooled AUROC 0.8819 [0.8791, 0.8847] -- the gap quantifies family
+  exposure; strict peptide-dedup ablation 0.8754 [0.8724, 0.8783]
+  (conclusion unchanged)
 - Population-bias check: Spearman rho -0.21, p=0.16, n.s. (negative result
   kept, not fished)
+- Time split documented infeasible (no date column in the metadata; not
+  simulated); <10-example rare-allele regime = dataset limitation
 - *Note:* the pre-trained-model number is NOT leakage-controlled; the
-  from-scratch number is the controlled one. Stated in every artifact.
+  from-scratch number is the controlled one, and it is a logistic
+  baseline -- not equivalent to a modern pan-allele model. Stated in
+  every artifact.
 
 ## Slide 6 — Flagship P10: cancer cell-state landscape + matched response
 - Real Broad CCLE: 1019 expression + 899 RPPA protein assays on disk
@@ -99,17 +105,22 @@ repo; nothing here is claimed that was not run.
 - *Note:* the portfolio is auditable line by line.
 
 ## Slide 12 — What's next / open items
-- P15: rare-allele (<10 examples) sub-benchmark; peptide-dedup and
-  time-split ablations; figures
+- P15: IEDB >1M-measurement LOAFO (403-blocked). Closed this pass:
+  strict peptide-dedup ablation (0.8754), time-split infeasibility
+  (no date column; not simulated), <10-example rare-allele regime
+  (dataset limitation, min held-family n_test = 130)
 - P08: FISH/long-read ecDNA labels for the same TCGA-BRCA aliquots
-  (UUID-keyed protocol written); structural BFB/circularity features;
+  (UUID-keyed protocol written) -- the single external dependency
+  blocking P08's labeled result; structural BFB/circularity features;
   gradient-boosting baseline
 - P10: a genuine longitudinal baseline/treated pair (DepMap when its API
-  is reachable, or a matched scRNA-seq atlas); marker-gene symbol mapping
-- P13: MMseqs2-based OOD splits at production identity cutoffs; 650M vs 3B
-  ablation; larger sequence sample
-- Consolidation: `FINAL_PORTFOLIO_STATUS.md` one-page status records,
-  whole-repo timestamped test log
+  is reachable, or a matched scRNA-seq atlas); ENSG->gene-symbol
+  mapping from a versioned, pinned source (data requirement written in
+  the report)
+- P13: optional scale-up only (pilot finalized): MMseqs2-based OOD
+  splits, 650M vs 3B ablation, larger sequence sample
+- Consolidation: done -- `FINAL_PORTFOLIO_STATUS.md` one-page status
+  records, `FINAL_QC_AUDIT.md` gate, whole-repo timestamped test log
 - *Note:* these are honest open loops, not gaps hidden.
 
 ---

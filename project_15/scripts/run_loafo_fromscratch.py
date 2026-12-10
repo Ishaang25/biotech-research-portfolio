@@ -77,7 +77,7 @@ OUT_DIR = ROOT / "results" / "loafo_real"
 AA = list("ACDEFGHIKLMNPQRSTVWY")          # 20 common residues
 N_AA = len(AA)
 N_2MER = N_AA * N_AA
-FEAT_DIM = N_AA + 1 + N_2MER + 1            # 423
+FEAT_DIM = N_AA + 1 + N_2MER + 1            # 422 (20 + 1 + 400 + 1)
 _AA_IDX = {a: i for i, a in enumerate(AA)}
 
 
@@ -217,6 +217,9 @@ def main():
     ap.add_argument("--strict-peptide-dedup", action="store_true",
                     help="also drop train rows whose peptide sequence "
                          "appears in the held family (strict mode)")
+    ap.add_argument("--out", default="fromscratch_summary.json",
+                    help="output filename inside results/loafo_real/ "
+                         "(default keeps the canonical run artifact intact)")
     ap.add_argument("--smoke", action="store_true",
                     help="run a 2-fold smoke test to gauge run time")
     args = ap.parse_args()
@@ -259,6 +262,14 @@ def main():
                  "(20-d AA composition + length + 400-d 2-mer counts + "
                  "family ordinal); fit per fold, NO upstream pMHC weights"
                  % FEAT_DIM,
+        "dedup_mode": ("strict peptide dedup OFF (default run): no training "
+                       "row is removed for peptide overlap with the held "
+                       "family; the strict-dedup ablation is a separate "
+                       "artifact"
+                       if not cfg["strict_peptide_dedup"] else
+                       "strict peptide dedup ON: training rows whose peptide "
+                       "sequence also appears in the held family are dropped "
+                       "(per-fold n_dropped_dedup recorded)"),
         "label": "NetMHCpan-4.0 eluted-ligand observed (binary, _el col2)",
         "protocol": "genuine family-disjoint LOAFO: each fold trains on all "
                     "non-held families; per-fold assert verifies 0 held-"
@@ -272,7 +283,7 @@ def main():
         "prevalence_summary": prev,
         "runtime_s": round(dt, 1),
     }
-    outp = OUT_DIR / "fromscratch_summary.json"
+    outp = OUT_DIR / args.out
     outp.write_text(json.dumps(res, indent=2))
     print("WROTE", outp)
     return 0

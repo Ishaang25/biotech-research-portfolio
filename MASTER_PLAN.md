@@ -80,6 +80,17 @@ See NOVELTY_OVERVIEW.md for full ranking and rationale.
       `results/loafo_real/fromscratch_summary.json`. tests/test_fromscratch.py
       (4 new tests) PASS. The 0.987 -> 0.882 gap quantifies the value of
       the pre-trained model's family exposure.
+- [x] **Strict peptide-dedup ablation** — EXECUTED 2026-12-09 (QC pass):
+      `run_loafo_fromscratch.py --strict-peptide-dedup --out
+      fromscratch_strict_dedup_summary.json` -> pooled AUROC 0.8754
+      [0.8724, 0.8783] vs 0.8819 default (cross-family peptide overlap
+      costs ~0.007; per-fold n_dropped_dedup max 528, sum 10,307); the
+      default-run artifact stays intact. Time-split ablation documented as
+      infeasible from metadata (no date column in c00X_el/_ba,
+      MHC_pseudo.dat, allelelist; not simulated). Rare-allele (<10) regime
+      closed as a dataset limitation (min held-family n_test = 130). Final
+      claim kept precise: a family-disjoint logistic baseline is not
+      equivalent to a modern pan-allele model.
 - [x] Population-bias analysis on real data — user-supplied IGMM
       AF-database HLA-A/B/C CSVs (`data/hla_frequencies/`, gitignored);
       `scripts/run_population_bias.py` -> Spearman(freq, AUROC) =
@@ -228,13 +239,15 @@ degenerate readout).
       files are NOT git-tracked (verified via `git ls-files`); no `git rm
       --cached` needed.
 - [x] LEARNING_LOG.md per project — 20/20 present (all projects)
-- [x] Whole-repo test suite runs clean from portfolio root: whole-repo
-      snapshot **2026-12-09** (`results/test_suite_20261209_221626.log`):
-      20 projects -> 10 passed, 10 exploratory skipped (no test suites
-      by design), 0 failed; 103 tests passed + 1 documented skip
-      (NetMHCpan REST TLS-blocked). Earlier snapshots: pre-unblock
-      "51 passed", unblock-day 2026-07-16 "P08 13, P10 10, P15 20+1
-      skip".
+- [x] Whole-repo test suite runs clean from portfolio root: current
+      snapshot **2026-12-10** (`results/test_suite_20261210_110107.log`,
+      re-run after the P15 strict-dedup ablation): 20 projects -> 10
+      passed, 10 exploratory skipped (no test suites by design), 0
+      failed; 103 tests passed + 1 documented skip (NetMHCpan REST
+      TLS-blocked). Earlier snapshot **2026-12-09**
+      (`results/test_suite_20261209_221626.log`, identical totals). Even
+      earlier: pre-unblock "51 passed", unblock-day 2026-07-16 "P08 13,
+      P10 10, P15 20+1 skip".
 - [x] FINAL_PORTFOLIO_STATUS.md — one-page status record for all 20
       projects (flagship/supporting/exploratory tiers kept; every number
       maps to an on-disk artifact; open items + the single pending user
@@ -282,10 +295,17 @@ state, whole-repo timestamped test log (results/test_suite_
 tests + 1 documented skip).
 
 Open items (honest, non-blocking):
-1. P08 FISH/long-read ecDNA labels (manual curation; protocol written).
-2. P15 rare-allele sub-benchmark + ablations + figures.
-3. P10 longitudinal transition pair + marker-gene symbol mapping.
-4. P13 MMseqs2 production OOD splits + 650M vs 3B + larger sample.
+1. P08 FISH/long-read ecDNA labels (manual curation; protocol written) —
+   the single external dependency that would close P08's labeled result.
+2. P15 IEDB >1M-measurement LOAFO (403-blocked; NetMHCpan-4.0 eluted-
+   ligand set is the stand-in). The <10-example rare-allele regime and the
+   peptide-dedup + time-split ablations are now CLOSED: rare-allele is a
+   dataset limitation (min n_test 130), strict dedup executed (0.8754),
+   time split infeasible from metadata.
+3. P10 longitudinal transition pair + marker-gene symbol mapping
+   (precise versioned data requirement written in p10_report.md).
+4. P13 MMseqs2 production OOD splits + 650M vs 3B + larger sample
+   (optional scale-up, out of pilot scope).
 5. `git rm --cached` of P10 CCLE raw files: NOT needed -- verified
    2026-07-16 that the CCLE/DepMap/.seg/NetMHCpan raw files are
    gitignored and not tracked; no history rewrite performed.

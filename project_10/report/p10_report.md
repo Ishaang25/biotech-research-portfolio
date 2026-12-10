@@ -94,6 +94,21 @@ response_state_censored.json, drug_sensitivity_by_state.csv}`.
       downloaded (DepMap GNF/TPM) are expression, not a GTF/gene-symbol
       reference, so symbols cannot be derived without external access.
 
+      **Precise data requirement to close this (versioned, verifiable
+      source).** A single ENSG→symbol table, version-matched to the CCLE
+      annotation build, e.g. the Ensembl 91–100 (2018–2021)
+      `Homo_sapiens.*.ensgenome` gene TSV (`gene_stable_id`, `external_db
+      ... name` / `display_xref_symbol`, `seq_region_name`), or equivalently
+      a frozen `GENCODE v32`/`v33` gene-annotation GTF reduced to
+      `(gene_id, gene_name, biotype, chromosome)`. The join key is
+      `top_marker_genes.csv`'s ENSG `gene_id` column. Only a **versioned,
+      pinned** source (a dated Ensembl release or GENCODE version, recorded
+      here) may be used — no ad-hoc live lookup — so the mapping is
+      reproducible. Until that file is staged at
+      `project_10/data/ensg_symbol_map.tsv` and the join is recorded
+      (n joined / n unmapped), the marker genes remain ENSG-keyed and no
+      symbol is asserted.
+
 ## Matched treatment-side pairing (added 2026-07-16, UNBLOCKED)
 
 Executed by `scripts/run_matched_response.py`; artifacts:

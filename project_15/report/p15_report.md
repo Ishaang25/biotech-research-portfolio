@@ -1,11 +1,12 @@
 # P15 Report — pMHC HLA Generalisation
 
-## Status: HARNESS COMPLETE + SYNTHETIC-VALIDATED + TWO REAL-DATA RESULTS (2026-12-09)
+## Status: HARNESS COMPLETE + SYNTHETIC-VALIDATED + TWO PRIMARY REAL-DATA RESULTS + STRICT-DEDUP ABLATION (2026-12-09)
 
-This is a **flagship** (89/100, see `../scoring.md`). Two real-data
+This is a **flagship** (89/100, see `../scoring.md`). Two primary real-data
 results are executed on the user-supplied **NetMHCpan-4.0 eluted-ligand
 training set** (71,510 HLA-A/B/C rows across 56 specific-allele families;
-9.19 M non-HLA species rows excluded and counted):
+9.19 M non-HLA species rows excluded and counted), plus a strict
+peptide-dedup ablation of the from-scratch result (§6c):
 
 1. **Cross-family evaluation of a pre-trained pan-allele model**
    (MHCflurry 2.5.37, pre-trained pan Class-I — *not* refitted, no
@@ -191,22 +192,60 @@ Prevalence  per family 0.045-1.0 (median 0.25); pooled 0.2995 (n=60,903);
 Runtime     ~331 s on CPU
 ```
 
-**Interpretation of the 6a/6b pair.** The 0.987 → 0.882 gap between the
-pre-trained model's cross-family number and the from-scratch, family-
-disjoint number is the quantified value of the pre-trained model's
-*family exposure* (its upstream weights likely saw the "held" families in
-aggregate). Only 6b is a genuine family-disjoint generalisation
-measurement; 6a is what the strong prior buys on this independent
-dataset. Per-family, the from-scratch model is strongest where the
-family's eluted-ligand prevalence is near 0.9 (A29 0.999, A24 0.988)
-and weakest where prevalence is near 0 (A23 0.840, floor 0.570) —
-consistent with an asymmetric-information, threshold-independent read of
-the eluted-ligand label. The audit's feared "AUROC drop for rare
-families" is NOT reproduced on this dataset (no family is rare enough to
-trigger the sub-benchmark; the frequency-AUROC slope is negative but
-non-significant). These are the limits of the supplied dataset; the
-<10-example rare-allele regime remains untestable without a sparser
-source.
+### 6c. Strict peptide-dedup ablation of the from-scratch LOAFO (2026-12-09)
+
+Executed by `scripts/run_loafo_fromscratch.py --strict-peptide-dedup`
+(`--out` keeps the canonical default-run artifact intact); artifact
+`results/loafo_real/fromscratch_strict_dedup_summary.json`. Same model and
+folds as 6b, but training rows whose peptide sequence also appears in the
+held family are dropped (per-fold `n_dropped_dedup`; max 528, sum 10,307
+across the 45 scored folds — i.e. the default run's training sets shared a
+small number of peptide sequences with the held family, removed here).
+
+```
+Pooled AUROC 0.8754  [0.95 bootstrap CI 0.8724, 0.8783]
+vs default (no strict dedup) 0.8819 [0.8791, 0.8847]
+```
+
+The 0.8819 -> 0.8754 drop (≈ 0.007) is the measurable effect of cross-family
+peptide overlap on the from-scratch result: the default LOAFO is slightly
+optimistic because a few shared peptide sequences carry label information
+across families, but the conclusion is unchanged — the family-disjoint
+from-scratch floor stays near 0.88. 6b remains the primary leakage-controlled
+number (its leakage guard is the per-fold held-family assert); 6c is the
+tighter-sequence ablation.
+
+**Time-split ablation: not possible from this metadata (documented, not
+simulated).** A time-based train/test split would require measurement dates
+or assay-provenance metadata per row. The on-disk NetMHCpan-4.0 files carry
+none: `c00X_el` is 3 fields (peptide, label, allele), `c00X_ba` is 3 fields
+(peptide, IC50, allele), `MHC_pseudo.dat` is 2 fields (allele, pseudo-
+sequence), and `allelelist` is 2 fields (family, allele list); no date,
+year, or assay-id column exists in any of them. A time split cannot be
+constructed and is **not simulated**; the `time-split N/A` guard in
+`run_loafo_fromscratch.py` documents this. The only temporal signal
+available is the NetMHCpan-4.0 release itself (a single 2013-era
+aggregation), which is a data-versioning property, not a per-row time
+feature.
+
+**Rare-allele (<10-example) regime: dataset limitation, closed.** The
+supplied set has no family sparse enough to test it: after the 1500-row
+per-family cap, the smallest held family's test set is **n_test = 130**
+(min over all 52 families); the pre-cap family row counts all exceed 50.
+A <10-example rare-allele test fold therefore **cannot be constructed from
+this source** — that is a limitation of the supplied dataset, not a
+skipped task. (The related, previously-logged "empty rare set at the
+50-example threshold" result is the same limitation stated at the
+runner's rare-sub-benchmark cutoff.)
+
+**Precision of the final claim.** The leakage-controlled result (6b/6c) is
+a **family-disjoint logistic baseline** (422-d, L2 logistic regression,
+transparent features). It is **not equivalent to a modern pan-allele model**
+(MHCflurry / NetMHCpan-class deep predictors): it is deliberately simple so
+the "no upstream pMHC weights" guarantee is trivially auditable, and it is
+a generalisation *floor*, not a state-of-the-art from-scratch result. Any
+comparison of a modern pan-allele model on this split is a different,
+unexecuted experiment.
 
 ## 7. What remains (open items, updated 2026-12-09)
 1. [x] Wrap **MHCflurry** as `.fit/.predict_proba` —
@@ -227,8 +266,15 @@ source.
    population-bias scatter are in `results/loafo_real/` (the synthetic
    figures in `results/figures/` remain the harness-self-test).
 6. [x] Rare-allele sub-benchmark: executed — honest result is an empty
-   rare set at 50-example threshold (documented, §5/§6a).
-7. [ ] IEDB >1M-measurement LOAFO at class AND allele family levels
+   rare set at 50-example threshold (documented, §5/§6a). The <10-example
+   rare-allele regime is a **dataset limitation, closed** (§6c): the
+   smallest held family has n_test = 130 after the cap, so no family is
+   sparse enough to build that fold; it is not a skipped task.
+7. [x] Strict peptide-dedup ablation of the from-scratch LOAFO —
+   `run_loafo_fromscratch.py --strict-peptide-dedup` (pooled AUROC 0.8754
+   [0.8724, 0.8783] vs 0.8819 default; §6c). Time-split ablation is
+   documented as infeasible from this metadata (no date column; §6c).
+8. [ ] IEDB >1M-measurement LOAFO at class AND allele family levels
    (403-blocked here; the NetMHCpan-4.0 eluted-ligand set is the
    stand-in real source).
 
@@ -240,6 +286,8 @@ python -m pytest tests/ -q          # 24 pass, 1 skip (NetMHCpan TLS-blocked)
 # MHCflurry 2.5.37 + weights on disk):
 python scripts/run_loafo_real.py          # -> results/loafo_real/loafo_real_summary.json
 python scripts/run_loafo_fromscratch.py   # -> results/loafo_real/fromscratch_summary.json
+python scripts/run_loafo_fromscratch.py --strict-peptide-dedup \
+        --out fromscratch_strict_dedup_summary.json   # -> strict-dedup ablation
 python scripts/run_population_bias.py     # -> results/loafo_real/population_bias.json + figs
 python scripts/make_real_figures.py      # -> results/loafo_real/fig_*.png
 ```

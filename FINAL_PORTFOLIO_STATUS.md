@@ -42,8 +42,18 @@ completed study.
   (pooled 0.2995).
 - **Kept negative result.** Population-bias check (family AUROC vs
   AF-database frequency): Spearman rho −0.21, p=0.16, n.s.
-- **Open.** Rare-allele (<10) sub-benchmark; peptide-dedup + time-split
-  ablations; figures.
+- **Closings (executed 2026-12-09).** Strict peptide-dedup ablation of
+  the from-scratch LOAFO: pooled AUROC **0.8754 [0.8724, 0.8783]** vs 0.8819
+  default (cross-family peptide overlap costs ≈0.007; conclusion
+  unchanged). Time-split ablation documented as **infeasible from this
+  metadata** (no date/assay-id column in any on-disk NetMHCpan-4.0 file;
+  not simulated). Rare-allele (<10-example) regime closed as a **dataset
+  limitation** (min held-family n_test = 130; that fold cannot be built
+  from this source). Claim kept precise: the leakage-controlled result is a
+  **family-disjoint logistic baseline, not equivalent to a modern
+  pan-allele model.**
+- **Open.** IEDB >1M-measurement LOAFO (403-blocked; NetMHCpan-4.0 set is
+  the stand-in).
 
 ### P10 — cancer cell-state landscape + matched response (85/100)
 - **Real-data result (executed).** 5-state KMeans landscape on real
@@ -153,8 +163,10 @@ in its own report; nothing here is a validated finding.
 
 ## Whole-repo test status
 
-Timestamped log: `results/test_suite_20261209_221626.log` (runner:
-`python scripts/run_all_tests.py` from the portfolio root, 2026-12-09).
+Timestamped log: `results/test_suite_20261210_110107.log` (runner:
+`python scripts/run_all_tests.py` from the portfolio root, 2026-12-10;
+re-run after the P15 strict-dedup ablation; earlier snapshot
+`results/test_suite_20261209_221626.log` kept in history).
 Result: **20 projects — 10 passed, 10 exploratory skipped (no test
 suites by design), 0 failed; 103 tests passed + 1 documented skip
 (NetMHCpan REST TLS-blocked).** Per suite: P04 6, P05 8, P08 13, P09 6,
@@ -162,7 +174,10 @@ P10 10, P11 7, P12 5, P13 20, P14 4, P15 24 (+1 skip).
 
 ## Open items across the portfolio (honest, not hidden)
 
-1. P15 rare-allele sub-benchmark + ablations + figures.
+1. P15 IEDB >1M-measurement LOAFO (403-blocked). The <10-example
+   rare-allele regime (dataset limitation), the strict peptide-dedup
+   ablation (executed: 0.8754), and the time-split infeasibility note are
+   now closed (QC pass 2026-12-09).
 2. P08 FISH/long-read label curation (closes the only P08 gap).
 3. P10 longitudinal transition pair + marker-gene symbol mapping.
 4. P13 MMseqs2 production OOD splits + 650M vs 3B + larger sample.

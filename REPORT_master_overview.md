@@ -154,8 +154,11 @@ the NetMHCpan-shipped dataset (MIT-licensed) is the documented fallback
 (`DATASET_REGISTER.md`). The real-data run used the user-supplied
 NetMHCpan-format file at `project_15/data/` (gitignored).
 
-**What remains open.** ablations (with/without peptide dedup, time split);
-rare-allele (<10 examples) sub-benchmark; figures. Anti-leakage controls
+**What remains open.** Strict peptide-dedup ablation executed
+(0.8754, ss.6c); time-split ablation documented infeasible from metadata;
+rare-allele (<10 examples) closed as a dataset limitation. Remaining:
+IEDB >1M-measurement LOAFO (403-blocked; the NetMHCpan-4.0 eluted-ligand
+set is the stand-in real source). Anti-leakage controls
 are in the harness: peptide-allele dedup, time-based split (default train
 cutoff 2020-01-01), family hold-out, per-fold failure isolation. Any
 future family-AUROC-vs-frequency correlation is reported as an
@@ -428,9 +431,13 @@ Mirrors the open items in `MASTER_PLAN.md` (post 2026-07-16 unblock; see
 cross-family evaluation (pooled AUROC 0.9871 on 71,510 real rows) and the
 leakage-controlled from-scratch LOAFO (pooled AUROC 0.8819 [0.8791,
 0.8847]) both executed; the population-bias check (rho -0.21, p=0.16,
-n.s.) ran on the AF database. Open: rare-allele (<10 examples)
-sub-benchmark; with/without peptide-dedup and time-split ablations;
-figures.
+n.s.) ran on the AF database. The strict peptide-dedup ablation
+(executed 2026-12-09: pooled AUROC 0.8754 [0.8724, 0.8783]; cross-family
+peptide overlap costs ~0.007) and the time-split infeasibility note are in
+`project_15/report/p15_report.md` ss.6c; the <10-example rare-allele
+regime is closed as a dataset limitation (min held-family n_test = 130).
+Open: IEDB >1M-measurement LOAFO (403-blocked; NetMHCpan-4.0 set is the
+stand-in).
 
 **P08 - labels are the only gap.** 2. Real-data feature extraction on
 2,257 GDC ASCAT `.seg` files is done (sample-level: 1,214 samples, 1,188
@@ -462,8 +469,10 @@ status records), `WORK_COMPLETION_AUDIT.md` (audit-first record +
 correction log), `REPORT_reproducibility.md`, `references.bib`,
 `LAB_MAPPING.md` / `LAB_MATCHING.csv`, `PRESENTATION.md` +
 `CV_SUMMARY.md`, and the whole-repo timestamped test log
-(`results/test_suite_20261209_221626.log`: 10 passed / 10 exploratory
-skipped / 0 failed; 103 tests + 1 documented skip) are all on disk and
-reconciled to the 2026-12-09 state. Large raw datasets (P10 CCLE / DepMap
+(`results/test_suite_20261210_110107.log`: 10 passed / 10 exploratory
+skipped / 0 failed; 103 tests + 1 documented skip; earlier 2026-12-09
+snapshot `results/test_suite_20261209_221626.log` has identical totals)
+are all on disk and
+reconciled to the 2026-12-09/10 state. Large raw datasets (P10 CCLE / DepMap
 drug-response files, P08 `.seg` files, P15 NetMHCpan/HLA files) are kept
 outside git via the root `.gitignore` (verified: none is tracked).
