@@ -1,5 +1,13 @@
 # REPORT_phaseB — 4 Flagships, Phase B Milestone
 
+> **HISTORICAL SNAPSHOT (dated). Kept for the record, not a live status
+> document.** This is a Phase B milestone snapshot; its per-flagship
+> "Remaining" lists reflect that point in time, and several items were
+> subsequently executed (the real-data unblock of 2026-07-16 and the
+> audit-driven completion of 2026-12-09). For current status, read
+> `FINAL_PORTFOLIO_STATUS.md` (canonical) and `MASTER_PLAN.md` (live
+> checklist).
+
 Consolidated status of the four flagship projects. Each is at a real-data
 or honestly-labeled computational milestone: executable pipeline, passing
 tests, figures generated from computed artifacts, and a report that states

@@ -55,7 +55,7 @@ accept MMseqs2's output directly.
 
 - Embeddings: `python scripts/run_esm2_pilot.py` → `results/pilot_esm2/`
 - Figures: `python scripts/make_pilot_figures.py` → `results/figures/`
-- Modules tested without weights: `python -m pytest tests/ -q` (12 tests)
+- Modules tested without weights: `python -m pytest tests/ -q` (20 tests)
 
 ## What is NOT yet done (next, Phase B)
 

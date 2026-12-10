@@ -63,25 +63,31 @@ P16, P17, P18, P19, P20. They use the root `requirements.txt`:
 - P08 (ecdna) needs numpy, pandas, scipy, scikit-learn, matplotlib.
 - P10 (CCLE landscape) needs numpy, pandas, scipy, scikit-learn, matplotlib.
 
-### 1.3 Data storage policy -- and one documented exception
+### 1.3 Data storage policy -- resolved (reconciled 2026-12-09)
 
 Root `README.md` states: "Large raw datasets are kept outside Git
-(downloaded to `project_XX/data/` on demand, not committed)."
+(downloaded to `project_XX/data/` on demand, not committed)." This is now
+honored end-to-end; the earlier "CCLE files committed, no root .gitignore"
+state is obsolete and is recorded here only as a resolved exception.
 
-What is actually on disk and in git at HEAD:
-- `project_10/data/ccle_expr_tpm.txt.gz` (66 MB) and
-  `project_10/data/ccle_rppa.csv` (1.9 MB) ARE committed to git and are NOT
-  covered by any `.gitignore` (there is no `.gitignore` at the repo root).
-  This contradicts the policy line above and must be corrected before
-  publishing (move to gitignore + fetch script, or keep with a documented
-  exception). The P10 report states the files were "downloaded 2024-12 from
-  `data.broadinstitute.org/ccle/` (static files, no auth)" and that
-  "expressions + RPPA already on disk; no network needed" to re-run.
-- `project_13/data/*.fasta` (6 files, 15-46 KB each, real UniProt FASTA) are
-  also committed. They are small outputs of `scripts/fetch_data.py` and are
-  committed so the ESM-2 pilot re-runs without network.
-- `project_15/data/` is an empty directory (no files committed); the P15
-  harness is synthetic-only and needs no download.
+Current on-disk / git state (verified via `git ls-files` + root `.gitignore`):
+- The root `.gitignore` exists and excludes every large raw dataset:
+  P10 CCLE expr/RPPA + NP24.2009 drug-response + DepMap 26Q3 omics
+  (`project_10/data/...`), P08 GDC `.seg` files
+  (`project_08/data/seg_files/`), and P15 NetMHCpan-4.0 + HLA-frequency
+  files (`project_15/data/`, `project_15/models/`).
+- **No raw CCLE file is git-tracked.** `git ls-files project_10/` shows
+  only `results/`, `scripts/`, `src/`, `tests/`, `report/` — the data
+  files live on disk, re-downloadable on demand. **No `git rm --cached` is
+  needed.** (The pre-resolve note that the CCLE files "ARE committed ...
+  there is no `.gitignore` at the repo root" is superseded.)
+- `project_13/data/*.fasta` (6 files, 15-46 KB each, real UniProt FASTA)
+  are committed. They are small outputs of `scripts/fetch_data.py`,
+  committed so the ESM-2 pilot re-runs without network — an intentional,
+  small-file exception to the bulk-data rule.
+- `project_15/data/` (NetMHCpan-4.0 `c00X_ba/_el`, ~88 MB; HLA frequency
+  CSVs) and `project_08/data/seg_files/` (~31 MB) are present on disk but
+  gitignored — never committed.
 - All `results/` trees are computed artifacts (figures, JSON summaries,
   mean-embedding .npy files, CSVs) and are committed.
 
@@ -192,9 +198,13 @@ Where each project documents its anti-leakage / determinism controls:
   (`random.seed(42)`, `np.random.default_rng(0)`, etc.), so each stdout run
   is reproducible; they are labeled "EXPLORATORY ONLY" and carry no
   statistical-uncertainty claims.
-- **Open items documented, not yet done**: bootstrap uncertainty on P13
-  geometry ratios and P10 state-separation ranking; bootstrap CIs on P15
-  per-family AUROC.
+- **Executed (reconciled 2026-12-09)**: bootstrap uncertainty on P13
+  geometry ratios (`project_13/results/geometry_ratio_ci.json`); P10
+  state-separation ranking validation + bootstrap
+  (`project_10/results/ccle_landscape/state_validation.{json,md}`);
+  P15 per-family bootstrap CIs
+  (`project_15/results/loafo_real/fromscratch_summary.json`,
+  per-fold `auroc_ci` fields).
 
 ---
 
@@ -210,15 +220,14 @@ cd research_portfolio
 pip install -r requirements.txt
 # For P13 only (fair-esm pulls PyTorch; CPU build already present):
 pip install fair-esm
-# A portfolio .gitignore now exists and ignores project_10/data/*. NOTE:
-# the 66 MB CCLE file is still git-tracked (added before the .gitignore),
-# so run `git rm --cached project_10/data/ccle_expr_tpm.txt.gz project_10/data/ccle_rppa.csv`
-# before publishing to fully honor the "large data outside git" rule.
+# A portfolio .gitignore exists and ignores project_10/data/ (and the P08
+# .seg + P15 NetMHCpan/HLA files). VERIFIED via `git ls-files`: no raw CCLE
+# file is git-tracked, so there is nothing to `git rm --cached`.
 
 # 1. Flagship P13 (ESM-2 pilot; needs network for first weight download ~2.6 GB)
 cd project_13
 pip install -r requirements.txt
-python -m pytest tests/ -q                  # 12 tests, no weights needed
+python -m pytest tests/ -q                  # 20 tests, no weights needed
 # Data already committed; re-fetch only if you want fresh UniProt output:
 python scripts/fetch_data.py                 # optional, UniProt REST
 python scripts/run_esm2_pilot.py             # -> results/pilot_esm2/

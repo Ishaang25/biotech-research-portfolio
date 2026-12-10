@@ -166,5 +166,9 @@ P10 10, P11 7, P12 5, P13 20, P14 4, P15 24 (+1 skip).
 2. P08 FISH/long-read label curation (closes the only P08 gap).
 3. P10 longitudinal transition pair + marker-gene symbol mapping.
 4. P13 MMseqs2 production OOD splits + 650M vs 3B + larger sample.
-5. `git rm --cached` of P10 CCLE raw files, **only if** the user
-   approves removing already-committed large files.
+5. P10 CCLE/DepMap drug files: `git rm --cached` is **NOT needed** —
+   verified 2026-07-16 via `git ls-files` that no raw data file under
+   `project_10/data/` is git-tracked, and the root `.gitignore` covers
+   them. The single pending user decision is P08 FISH/long-read label
+   access (the one external dependency that would close P08's labeled
+   result).

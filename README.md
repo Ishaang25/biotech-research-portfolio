@@ -11,8 +11,9 @@ generated from computed artifacts, and an honest report.
 |---------------|------------|
 | `NOVELTY_OVERVIEW.md` | Final 20-project ranking + flagship-selection rationale |
 | `MASTER_PLAN.md` | Phase A–E progress checklist (the live status board) |
-| `REPORT_milestone1.md` | Honest milestone-1 report: what ran, what failed, what's next |
-| `REPORT_phaseB.md` | 4-flagship Phase B status + cross-cutting integrity notes |
+| `FINAL_QC_AUDIT.md` | Pre-change QC gate: line-referenced defect inventory |
+| `REPORT_milestone1.md` | **Dated historical snapshot** (early Phase B build point) — not a live status doc |
+| `REPORT_phaseB.md` | **Dated historical snapshot** (Phase B milestone) — not a live status doc |
 | `REPORT_master_overview.md` | Consolidated overview of all 20 projects (post-unblock claims) |
 | `WORK_COMPLETION_AUDIT.md` | Audit-first record: verified vs synthetic vs inferred vs blocked; correction log |
 | `DATASET_REGISTER.md` | Every dataset, with verified accessibility (incl. the IEDB/GDC 403/controlled-access findings) |

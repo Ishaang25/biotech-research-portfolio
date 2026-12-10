@@ -44,8 +44,8 @@ Nothing in this report claims a result that was not executed.
 
 ## 2. Status board
 
-Statuses are from `MASTER_PLAN.md` (Phases A-D complete; Phase E in
-progress). "Key deliverables" point at files that exist in the repo.
+Statuses are from `MASTER_PLAN.md` (Phases A-D complete; Phase E complete).
+"Key deliverables" point at files that exist in the repo.
 
 | Proj | Tier | Topic (one line) | Key deliverables | Status |
 |:---:|:---:|-------------------|------------------|--------|
@@ -101,16 +101,21 @@ transcription factor 100%, antibody 57%, oxidoreductase 100%. This is
 reported as a finding in `report/pilot_report.md`, not hidden; it is the
 direct motivation for the MMseqs2 identity-based splits.
 
-**What remains open.** MMseqs2 OOD splits at production identity cutoffs;
-a real function-prediction task (e.g. EC classification) with a simple
-baseline; the failure taxonomy applied to *actual* pLM mis-predictions;
-failure-predictability AUROC on real task errors; bootstrap uncertainty on
-geometry ratios; final production report. The module
+**What remains open.** The 125-sequence pilot is finalized; the items
+below are **optional scale-up, not part of the pilot**: MMseqs2-based
+OOD splits at production identity cutoffs, a 650M vs 3B architecture
+ablation, and a larger sequence sample. Everything in the pilot itself
+executed: the function-prediction task (OOD-detection AUC 0.817
+[0.775-0.858], `results/function_task_summary.{json,md}`), the
+failure-predictability AUROC on the OOD detector's real errors (0.875,
+same runner), and bootstrap uncertainty on the geometry ratios
+(`results/geometry_ratio_ci.json`, 1.660 [1.549, 1.979]). The module
 `project_13/src/failure_analysis.py` (identity OOD splits, failure
 taxonomy, planted-signal failure-predictability check: AUROC 1.0 with a
-planted signal, 0.43 with none) is built and covered by 12 passing unit
-tests. The 125-sequence pilot is explicitly a smoke sample, not a
-production benchmark.
+planted signal, 0.43 with none) is built and covered by 20 passing unit
+tests (6 core + 6 failure-analysis + 8 sequence-OOD). OOD splits use
+Biopython global-alignment identity — the MMseqs2 binary was not present,
+stated honestly in `report/pilot_report.md`.
 
 ### P15 - pMHC HLA Generalisation (89/100, rank 2)
 
@@ -156,7 +161,7 @@ cutoff 2020-01-01), family hold-out, per-fold failure isolation. Any
 future family-AUROC-vs-frequency correlation is reported as an
 association, not a causal claim.
 
-### P10 - Cancer Cell-State Transitions (85/100, rank 3)
+### P10 - Cancer Cell-State Landscape (85/100, rank 3)
 
 **Research question.** Can a state-landscape + regulator-scoring pipeline
 identify biologically coherent cell-state regulators (and, on a matched
@@ -392,20 +397,21 @@ and the root `README.md`):
    state-regulator p-values) are internal-consistency checks on known
    axes, reported as associations, never as causal circuit claims.
 5. **Synthetic vs real vs exploratory labeled per deliverable.**
-   Real-data: P13 (UniProt + ESM-2), P10 (CCLE). Synthetic-validated
-   with real tools/pipelines where data is blocked: P15, P08. Synthetic-
-   validated: all 6 supporting. Synthetic/protocol-only: all 10
-   exploratory.
+   Real-data: P13 (UniProt + ESM-2), P10 (CCLE + CCLE drug-response),
+   P15 (user-supplied NetMHCpan-4.0 eluted ligands + HLA frequencies),
+   P08 (user-supplied TCGA-BRCA ASCAT `.seg`). Synthetic-validated: all 6
+   supporting. Synthetic/protocol-only: all 10 exploratory.
 6. **Negative results concealed nowhere.** P13 k-mer OOD proxy degenerate
    (57-100% singletons); P10 SOX10 proxy skipped (0/214 assays match);
-   P08 real data blocked and not faked; IEDB 403 and GDC/cBioPortal
-   access failures documented with fallbacks, not papered over.
-7. **Large raw data kept out of git (portfolio policy).** CCLE tables
-   (approx 68 MB on disk under `project_10/data/`) are currently in the
-   working directory; the MASTER_PLAN resource budget and Phase E
-   checklist call for storing large raw datasets outside the git
-   repository - moving them is an open Phase E item, so this is stated
-   as a pending action, not a completed one.
+   P08 real-data feature extraction executed on 1,214 samples but no
+   FISH labels -> no real-data labeled AUROC claimed, not faked; IEDB 403
+   and GDC/cBioPortal access failures documented with fallbacks, not
+   papered over.
+7. **Large raw data kept out of git (portfolio policy).** CCLE/DepMap
+   drug-response (P10), GDC `.seg` (P08), and NetMHCpan-4.0/HLA-frequency
+   files (P15) live on disk under `project_XX/data/` and are excluded by
+   the root `.gitignore`. Verified via `git ls-files`: no raw data file is
+   git-tracked, so no `git rm --cached` is needed.
 8. **No invented professor interests or supervision claims.** Lab
    alignment in `LAB_MAPPING.md` / `LAB_MATCHING.md` records publicly
    verifiable lab focus areas; no project or lab has agreed to
@@ -451,9 +457,13 @@ stated). Open: MMseqs2-based OOD splits at production identity cutoffs, a
 "why not scaled" note in `report/pilot_report.md` records exactly what is
 held at pilot scale.
 
-**Phase E open items (per `MASTER_PLAN.md`).** 5. `FINAL_PORTFOLIO_STATUS.md`
-one-page-per-project status records; re-verify `REPORT_reproducibility.md`,
-`references.bib`, `LAB_MAPPING.md` / `LAB_MATCHING.csv`, and
-`PRESENTATION.md` + `CV_SUMMARY.md` against this overview; whole-repo
-timestamped test log. 6. GitHub portfolio structure with large raw
-datasets (P10 CCLE files, P13 embedding artifacts) kept outside git.
+**Phase E is complete.** `FINAL_PORTFOLIO_STATUS.md` (one-page-per-project
+status records), `WORK_COMPLETION_AUDIT.md` (audit-first record +
+correction log), `REPORT_reproducibility.md`, `references.bib`,
+`LAB_MAPPING.md` / `LAB_MATCHING.csv`, `PRESENTATION.md` +
+`CV_SUMMARY.md`, and the whole-repo timestamped test log
+(`results/test_suite_20261209_221626.log`: 10 passed / 10 exploratory
+skipped / 0 failed; 103 tests + 1 documented skip) are all on disk and
+reconciled to the 2026-12-09 state. Large raw datasets (P10 CCLE / DepMap
+drug-response files, P08 `.seg` files, P15 NetMHCpan/HLA files) are kept
+outside git via the root `.gitignore` (verified: none is tracked).

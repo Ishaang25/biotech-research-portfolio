@@ -89,9 +89,8 @@ See NOVELTY_OVERVIEW.md for full ranking and rationale.
 - [x] Figures + report — real-data figures in `results/loafo_real/`
       (ladder, AUROC-vs-size, pop-bias scatter); `report/p15_report.md`
       §5-§8 rewritten to executed state.
-- [x] Figures (results/figures/) + report (report/p15_report.md)
 
-### P10 — Cancer Cell-State Transitions
+### P10 — Cancer Cell-State Landscape (cross-sectional)
 - [x] Literature audit + scoring
 - [x] Real data: CCLE (Broad, no-auth) — 1019 expr + 899 RPPA on disk
 - [x] State landscape (5 states) + 50-regulator distinguishing-states (real-data finding)
@@ -206,9 +205,10 @@ degenerate readout).
 - Per project: data-exploration note + small reproducible experiment, NOT
   labeled complete (by design, Phase D scope)
 
-## Phase E: IN PROGRESS (portfolio consolidation)
+## Phase E: COMPLETE (portfolio consolidation)
 
-- [ ] Master overview report — IN FLIGHT (subagent)
+- [x] Master overview report (`REPORT_master_overview.md` — consolidated
+      20-project overview; reconciled to the 2026-12-09 state)
 - [x] Reproducibility report (REPORT_reproducibility.md; env, seeds, per-project
       run commands, expected outputs, data-access caveats; ASCII-verified)
 - [x] BibTeX database (references.bib) — strictly audit-transcribed; every
@@ -239,10 +239,12 @@ degenerate readout).
       projects (flagship/supporting/exploratory tiers kept; every number
       maps to an on-disk artifact; open items + the single pending user
       decision listed).
-- [x] Top-level docs reconciled to the 2026-07-16 state: README.md,
+- [x] Top-level docs reconciled to the 2026-12-09 state: README.md,
       REPORT_master_overview.md, REPORT_reproducibility.md, CV_SUMMARY.md,
       PRESENTATION.md all updated off the pre-unblock "blocked/pending"
-      wording; WORK_COMPLETION_AUDIT.md carries the correction log.
+      wording (original unblock reconcile was 2026-07-16); FINAL_QC_AUDIT.md
+      carries the line-referenced defect inventory, and
+      WORK_COMPLETION_AUDIT.md carries the correction log.
 
 ## Resource Budget
 - Python 3.14, PyTorch 2.13 (CPU), fair-esm installed

@@ -1,5 +1,13 @@
 # MILESTONE REPORT — Phase A Complete, Phase B Started
 > 2026-12-07 | Ishaan Garg's computational biology research portfolio
+>
+> **HISTORICAL SNAPSHOT (dated). Kept for the record, not a live status
+> document.** This is an early-Phase-B build snapshot; its "not yet done"
+> and "remaining tasks" lists reflect that point in time, and several
+> items were subsequently executed (the real-data unblock of 2026-07-16
+> and the audit-driven completion of 2026-12-09). For current status,
+> read `FINAL_PORTFOLIO_STATUS.md` (canonical) and `MASTER_PLAN.md`
+> (live checklist).
 
 ## Work Completed
 
